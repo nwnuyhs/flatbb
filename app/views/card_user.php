@@ -5,6 +5,7 @@
  */
 ?>
 <?php if ($me === null): ?>
+<?php if (setting('guest_prompts', '1') === '1'): ?>
 <section class="card card-login">
   <div class="card-body">
     <p><?= t('Join the conversation. Sign in to post and reply.') ?></p>
@@ -14,6 +15,7 @@
     </div>
   </div>
 </section>
+<?php endif; ?>
 <?php else:
 // the "you" items of the account menu as shortcuts, the first few (setting card_shortcuts, 0 = none; six fill three rows of two)
 $max = max(0, (int)setting('card_shortcuts', '6'));

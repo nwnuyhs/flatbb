@@ -153,6 +153,7 @@ function admin_settings_fields(): array
             'post_interval' => ['number', t('Seconds between posts'), '', null, 0, 3600],
             'new_user_limit_hours' => ['number', t('New account restriction (hours)'), t('0 disables the restriction.'), null, 0, 720],
             'new_user_max_posts' => ['number', t('Max posts during restriction'), '', null, 0, 100],
+            'notify_keep_days' => ['number', t('Keep read notifications for (days)'), t('Older read notifications are deleted once a day. 0 keeps them until the member deletes them; members can always delete their own.'), null, 0, 3650],
         ]],
         'editor' => [t('Editor'), [
             'editor_preview' => ['checkbox', t('Live preview button')],
@@ -162,6 +163,8 @@ function admin_settings_fields(): array
         ]],
         'registration' => [t('Registration'), [
             'allow_register' => ['checkbox', t('Allow new registrations')],
+            'register_group' => ['select', t('Group for new members'), t('The group a new sign-up joins. Pick a group without posting permissions to approve people by hand (Admin → Groups).'), register_group_options()],
+            'guest_prompts' => ['checkbox', t('Invite visitors to sign in'), t('The "Sign in to reply" box under topics and the sign-in card in the right column. Members can always sign in from the header.')],
             'invite_code' => ['text', t('Invite code'), t('When set, registration requires this code.')],
             'register_ip_limit' => ['number', t('Registrations per network per hour'), t('Accounts one IP address may create in an hour. 0 = no limit.'), null, 0, 100],
             'password_min' => ['number', t('Minimum password length'), '', null, 4, 64],

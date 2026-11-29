@@ -67,6 +67,7 @@ function routes_core(): array
         '/points' => 'points_wallet',
         '/notifications' => 'notification_index',
         '/notifications/read' => 'notification_read',
+        '/notifications/delete' => 'notification_delete',
         '/search' => 'search_page',
         '/upload' => 'upload_handle',
         '/csp-report' => 'csp_report_handle',

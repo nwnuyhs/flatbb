@@ -53,3 +53,13 @@ function test_md_nested_lists_render_once_and_end(): void
     test_contains('<ul><li>a<ul><li>b</li></ul></li></ul><ul><li>c</li></ul>', md("- a\n  - b\n\n- c")); // a blank line still ends the list
     test_contains('<ul><li>a<ul><li>b</li></ul></li></ul><p>after</p>', md("- a\n  - b\n\nafter"));
 }
+
+function test_md_escaped_angle_bracket_shows_the_character(): void
+{
+    // the visual editor writes a typed "<" as "\<": the reader sees "<link …>", never "&lt;link …>" and never a tag
+    $html = md('Plain \<link rel="stylesheet" href="/x.css"> and \& too');
+    test_contains('Plain &lt;link rel=&quot;stylesheet&quot;', $html);
+    test_contains('and &amp; too', $html);
+    test_not_contains('&#38;', $html);
+    test_not_contains('<link', $html);
+}

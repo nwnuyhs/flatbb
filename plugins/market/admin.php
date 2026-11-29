@@ -183,7 +183,7 @@ function market_tab_browse(array $account): string
         $shown++;
         $badge = market_item_badges($p, $account);
         $ops = market_item_ops($p, $installed, $account, market_admin_url('browse'), admin_url('plugins'));
-        $cards .= '<div class="plugin-item"><div class="plugin-main"><h3>' . h((string)($p['name'] ?? $id)) . ' ' . $badge . '</h3>'
+        $cards .= '<div class="plugin-item"><div class="plugin-main"><h3><a class="market-item-link" href="' . h(market_site_url('/market/' . $id)) . '" target="_blank" rel="noopener">' . h((string)($p['name'] ?? $id)) . '</a> ' . $badge . '</h3>'
             . '<div class="plugin-meta"><span>ID ' . h($id) . '</span><span>v' . h($remote_v) . '</span>' . (!empty($p['category_name']) ? '<span>' . h((string)$p['category_name']) . '</span>' : '') . (!empty($p['author']) ? '<span>' . t('by') . ' ' . h((string)$p['author']) . '</span>' : '') . (isset($p['downloads']) ? '<span>' . (int)$p['downloads'] . ' ' . t('installs') . '</span>' : '') . (!empty($p['url']) ? '<a href="' . h((string)$p['url']) . '" target="_blank" rel="noopener">' . t('Website') . '</a>' : '') . '</div>'
             . '<p class="muted">' . h((string)($p['description'] ?? '')) . '</p></div><div class="plugin-ops">' . $ops . '</div></div>';
     }
@@ -261,8 +261,9 @@ function market_admin_themes(string $page): never
         $installed = $local[$id] ?? null;
         $cover = (string)(((array)($p['images'] ?? []))[0] ?? '');
         $shot = preg_match('#^https?://#i', $cover) ? '<img src="' . h($cover) . '" alt="" loading="lazy">' : '<span class="market-theme-blank">' . icon('palette') . '</span>';
-        $cards .= '<div class="theme-card' . ($installed !== null && (int)$installed['enabled'] === 1 ? ' is-active' : '') . '"><div class="theme-shot">' . $shot . '</div><div class="theme-body">'
-            . '<h3>' . h((string)($p['name'] ?? $id)) . '</h3><div class="muted small">v' . h((string)($p['version'] ?? '')) . (!empty($p['author']) ? ' · ' . h((string)$p['author']) : '') . (isset($p['downloads']) ? ' · ' . (int)$p['downloads'] . ' ' . t('installs') : '') . '</div>'
+        $page_url = market_site_url('/market/' . $id); // the theme's page on the marketplace: screenshots, readme, versions, discussion
+        $cards .= '<div class="theme-card' . ($installed !== null && (int)$installed['enabled'] === 1 ? ' is-active' : '') . '"><a class="theme-shot" href="' . h($page_url) . '" target="_blank" rel="noopener" aria-label="' . h(t('Open %s on the marketplace', (string)($p['name'] ?? $id))) . '">' . $shot . '</a><div class="theme-body">'
+            . '<h3><a class="market-item-link" href="' . h($page_url) . '" target="_blank" rel="noopener">' . h((string)($p['name'] ?? $id)) . '</a></h3><div class="muted small">v' . h((string)($p['version'] ?? '')) . (!empty($p['author']) ? ' · ' . h((string)$p['author']) : '') . (isset($p['downloads']) ? ' · ' . (int)$p['downloads'] . ' ' . t('installs') : '') . '</div>'
             . '<div class="market-theme-badges">' . market_item_badges($p, $account) . '</div><p class="theme-desc">' . h((string)($p['description'] ?? '')) . '</p>'
             . '<div class="theme-ops">' . market_item_ops($p, $installed, $account, $back, admin_url('themes')) . '</div></div></div>';
     }
@@ -332,6 +333,6 @@ function market_css(): string
         . '.market-account{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;color:var(--text-muted);font-size:var(--font-size-sm);white-space:nowrap}.market-account svg{width:16px;height:16px}.market-account b{color:var(--text)}'
         . '.market-account-card{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2)}.market-account-card>svg{width:28px;height:28px;color:var(--brand);flex:none}.market-account-card>div:first-of-type{flex:1;min-width:200px}.market-account-card .btn-row{margin-inline-start:auto}'
         . '.plugin-ops small{display:block;text-align:right;margin-top:4px}.plugin-ops .btn[disabled]{opacity:.5;cursor:default}.market-foot{margin-top:14px}'
-        . '.market-theme-blank{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--text-subtle)}.market-theme-blank .icon{width:40px;height:40px}.market-theme-badges{margin:2px 0}.theme-ops small{display:block;width:100%}'
+        . '.market-theme-blank{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--text-subtle)}.market-theme-blank .icon{width:40px;height:40px}.market-theme-badges{margin:2px 0}a.theme-shot{display:block}.market-item-link{color:inherit}.market-item-link:hover{color:var(--brand);text-decoration:underline}.theme-ops small{display:block;width:100%}'
         . '.market-publish-themes{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2)}.market-publish-themes h3{margin:0 0 4px;font-size:var(--font-size-md)}.market-publish-themes p{margin:0}.market-publish-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.market-publish-list .muted{font-weight:400}';
 }

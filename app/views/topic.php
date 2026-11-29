@@ -83,7 +83,7 @@ $bar_html = '<div class="topic-bar"><div class="topic-meta">' . $stats_html . '<
       <div class="form-actions"><button type="submit" class="btn btn-primary"><?= icon('reply') ?><?= t('Post reply') ?></button></div>
     </form>
   </section>
-  <?php elseif ($me === null): ?>
+  <?php elseif ($me === null && setting('guest_prompts', '1') === '1'): ?>
   <div class="composer-locked"><?= icon('user') ?><span><?= t('Sign in to reply.') ?></span><a class="btn btn-primary btn-sm" href="<?= h(url('/login', ['back' => current_path()])) ?>"><?= t('Sign in') ?></a></div>
   <?php elseif ((int)$topic['is_locked']): ?>
   <div class="composer-locked"><?= icon('lock') ?><span><?= t('This topic is locked.') ?></span></div>

@@ -409,7 +409,7 @@ function market_dashboard_cards(array $cards, array $ctx): array
 return [
     'id' => 'market',
     'name' => 'Plugin Market',
-    'version' => '2.3.0',
+    'version' => '2.3.1',
     'description' => 'Browse plugins by category, install and update plugins and themes from www.flatbb.com, get the ones that cost points with your account, and publish your own with a changelog and screenshots.',
     'author' => 'flatbb',
     'url' => 'https://www.flatbb.com',

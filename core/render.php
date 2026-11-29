@@ -42,8 +42,10 @@ function view_render(string $__file, array $__vars): string
 function page(string $title, string $main, array $opts = []): never
 {
     // title_full: the complete <title> text when a plugin composes it (SEO templates); empty = the layout's own "title - site"
-    $opts += ['left' => null, 'right' => null, 'class' => '', 'description' => '', 'canonical' => '', 'robots' => '', 'breadcrumbs' => [], 'head' => '', 'top' => '', 'title_full' => ''];
+    // wide: with both side columns off (left/right false) the page uses the whole container instead of a 900px reading width
+    $opts += ['left' => null, 'right' => null, 'class' => '', 'description' => '', 'canonical' => '', 'robots' => '', 'breadcrumbs' => [], 'head' => '', 'top' => '', 'title_full' => '', 'wide' => false];
     $opts = hook('page.options', $opts, ['title' => $title]);
+    if ($opts['wide']) $opts['class'] = trim($opts['class'] . ' page-wide');
     if ($opts['left'] === null) $opts['left'] = view('sidebar_left', []);
     if ($opts['right'] === null) $opts['right'] = view('sidebar_right', ['cards' => sidebar_cards_default()]);
     $html = view('layout', ['title' => $title, 'main' => $main] + $opts);

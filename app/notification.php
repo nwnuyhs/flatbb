@@ -115,6 +115,8 @@ function notification_index(): never
     if (notifications_unread() > 0 || (int)$me['unread_notifications'] > 0) {
         db_update('fb_notifications', ['is_read' => 1], 'user_id=? AND is_read=0', [(int)$me['id']]);
         db_update('fb_users', ['unread_notifications' => 0], 'id=?', [(int)$me['id']]);
+        request_cache('me', null, true); // the bell (and the tab title) on this page show 0, not the count from before
+        request_cache('me', static fn(): array => ['unread_notifications' => 0] + $me);
     }
     page(t('Notifications'), view('notifications', ['rows' => $rows, 'pagination' => pagination($pg, static fn(int $n): string => url('/notifications', $n > 1 ? ['page' => $n] : []))]), ['class' => 'page-notifications']);
 }
@@ -127,4 +129,27 @@ function notification_read(): never
     db_update('fb_notifications', ['is_read' => 1], 'user_id=? AND is_read=0', [(int)$me['id']]);
     db_update('fb_users', ['unread_notifications' => 0], 'id=?', [(int)$me['id']]);
     json_ok();
+}
+
+/** POST /notifications/delete — the member's own notifications: the ticked ids (ids[]), or every one (all=1). AJAX removes the rows in place. */
+function notification_delete(): never
+{
+    $me = need_login();
+    require_post();
+    if (post_str('all', 1) === '1') {
+        db_delete('fb_notifications', 'user_id=?', [(int)$me['id']]);
+        $removed = [];
+    } else {
+        $ids = array_values(array_unique(array_filter(array_map('intval', post_list('ids', 500)), static fn(int $i): bool => $i > 0)));
+        if ($ids === []) {
+            if (is_ajax()) json_error(t('Tick the notifications to delete first.'));
+            flash(t('Tick the notifications to delete first.'), 'error');
+            redirect(url('/notifications'));
+        }
+        db_delete('fb_notifications', 'user_id=? AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_merge([(int)$me['id']], $ids));
+        $removed = array_map(static fn(int $i): string => 'notif-' . $i, $ids);
+    }
+    db_update('fb_users', ['unread_notifications' => (int)val('SELECT COUNT(*) FROM fb_notifications WHERE user_id=? AND is_read=0', [(int)$me['id']])], 'id=?', [(int)$me['id']]);
+    if (is_ajax()) json_ok($removed !== [] ? ['removed' => $removed] : ['redirect' => url('/notifications')]);
+    redirect(url('/notifications'));
 }

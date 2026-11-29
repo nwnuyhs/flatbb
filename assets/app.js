@@ -305,6 +305,10 @@
       if (!r.ok) { toast(r.error || FB.i18n.failed, 'error'); return; }
       if (form.hasAttribute('data-composer')) { form.querySelector('textarea').value = ''; }
       $$('[data-editor]', form).forEach(function (ed) { if (ed.__fbEditor) ed.__fbEditor.clearDraft(); });
+      if (r.removed) { // rows the server deleted: take them out of the page (ids of elements), no reload
+        r.removed.forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+        return;
+      }
       if (form.querySelector('[data-like]') && typeof r.liked !== 'undefined') {
         var b = form.querySelector('[data-like]');
         b.classList.toggle('active', r.liked);
@@ -899,6 +903,17 @@
       b.textContent = r.count; b.classList.toggle('hidden', !r.count);
     });
   }, 60000);
+  /* the unread count in the browser tab title, "(3) Topic - Forum", following the bell badge whoever updates it (idea: Arruba) */
+  (function () {
+    var badge = $('[data-unread]'); if (!badge) return;
+    var base = document.title.replace(/^\(\d+\) /, '');
+    function sync() {
+      var n = parseInt(badge.textContent, 10) || 0;
+      document.title = !badge.classList.contains('hidden') && n > 0 ? '(' + n + ') ' + base : base;
+    }
+    sync();
+    if (window.MutationObserver) new MutationObserver(sync).observe(badge, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  })();
   /* ---------- mobile drawer: swipe left to close (the panel follows the finger, then snaps) ---------- */
   (function () {
     var sx = 0, sy = 0, dx = 0, tracking = false, panel = null;

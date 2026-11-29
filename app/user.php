@@ -37,9 +37,15 @@ function user_profile(string $name, string $tab = 'topics'): never
         'topics' => ['label' => t('Topics'), 'url' => user_url($user), 'badge' => (int)$user['topic_count'] ?: ''],
         'replies' => ['label' => t('Replies'), 'url' => user_url($user) . '/replies', 'badge' => (int)$user['post_count'] ?: ''],
     ];
+    // a member whose group may not post topics (or replies) and has none shows no empty tab for them (a read-only group)
+    $hidden = [];
+    if ((int)$user['topic_count'] === 0 && !user_can($user, 'post')) $hidden[] = 'topics';
+    if ((int)$user['post_count'] === 0 && !user_can($user, 'reply')) $hidden[] = 'replies';
+    foreach ($hidden as $k) unset($tabs[$k]);
     if ($self) $tabs['bookmarks'] = ['label' => t('Bookmarks'), 'url' => user_url($user) . '/bookmarks'];
     $tabs = region_list('user.profile.tabs', $tabs, ['user' => $user, 'self' => $self]);
-    if (!isset($tabs[$tab])) not_found();
+    if ($tab === 'topics' && in_array('topics', $hidden, true)) $tab = (string)(array_key_first($tabs) ?? ''); // the profile address opens the first tab left
+    if ($tab !== '' && !isset($tabs[$tab])) not_found();
     foreach ($tabs as $k => &$t) $t['active'] = $k === $tab;
     unset($t);
     $p = topic_list_page();
@@ -59,7 +65,7 @@ function user_profile(string $name, string $tab = 'topics'): never
         $list = topic_list_fetch('t.id IN (SELECT topic_id FROM fb_bookmarks WHERE user_id=?)', [(int)$user['id']], 'last_post_at DESC', $p);
         $body = view('topic_rows', ['topics' => $list['topics'], 'empty' => t('No bookmarks yet.')]);
         $pg = $list['pagination'];
-    } else {
+    } elseif ($tab !== '') {
         $body = (string)hook('user.profile_tab', '', ['user' => $user, 'tab' => $tab, 'self' => $self]);
     }
     $base_stats = [
@@ -67,6 +73,7 @@ function user_profile(string $name, string $tab = 'topics'): never
         'replies' => ['label' => t('Replies'), 'value' => human_number((int)$user['post_count']), 'url' => user_url($user) . '/replies'],
         'likes' => ['label' => t('Likes'), 'value' => human_number((int)$user['like_count'])],
     ];
+    foreach ($hidden as $k) unset($base_stats[$k]);
     if (points_public($user) && ((int)$user['points'] !== 0 || $self)) $base_stats['points'] = ['label' => t('Points'), 'value' => human_number((int)$user['points']), 'url' => $self ? url('/settings/points') : ''];
     $stats = region_list('member.stats', region_list('user.profile.stats', $base_stats, ['user' => $user]), ['user' => $user, 'self' => $self, 'place' => 'profile']);
     $cards = region_list('user.profile.cards', [], ['user' => $user]);

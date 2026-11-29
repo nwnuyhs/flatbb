@@ -233,6 +233,7 @@ input[type="color"] { width: 48px; height: 32px; padding: 2px; border: 1px solid
 body.no-left .page-grid { grid-template-columns: minmax(0, 1fr) var(--right-w); }
 body.no-right .page-grid { grid-template-columns: var(--left-w) minmax(0, 1fr); }
 body.no-left.no-right .page-grid { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+body.no-left.no-right.page-wide .page-grid { max-width: none; }
 .col-left { position: sticky; top: calc(var(--topbar-h) + 20px); }
 /* the right column follows the page the way X does (app.js moves --right-top): it scrolls until its last card shows, then stays;
    scrolling back up brings its top back. Shorter than the window, it simply stays under the top bar. Setting right_follow */
@@ -815,10 +816,21 @@ a.pstat:hover b { color: var(--brand); }
 .search-result:last-child { border: 0; }
 .snippet { color: var(--text-muted); font-size: var(--font-size-sm); margin: 4px 0 6px; }
 .notif-list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.notif { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); color: var(--text); }
-.notif:last-child { border: 0; }
+.notif-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.notif-head h1 { margin: 0; }
+.notif-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.notif-check-all { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--text-muted); cursor: pointer; }
+.notif-row { display: flex; align-items: center; border-bottom: 1px solid var(--line-soft); }
+.notif-row:last-child { border: 0; }
+.notif-check { flex: none; margin: 0 0 0 14px; }
+.notif { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px; padding: 12px 12px 12px 12px; color: var(--text); }
 .notif:hover { background: var(--panel-2); }
-.notif.unread { background: color-mix(in srgb, var(--brand-soft) 50%, var(--panel)); }
+.notif.unread, .notif-row.is-unread { background: color-mix(in srgb, var(--brand-soft) 50%, var(--panel)); }
+.notif-row.is-unread .notif.unread { background: transparent; }
+.notif-row.is-unread .notif:hover { background: color-mix(in srgb, var(--brand-soft) 80%, var(--panel)); }
+.notif-del { flex: none; margin: 0 8px 0 0; }
+.notif-del .icon-btn { opacity: .45; }
+.notif-row:hover .notif-del .icon-btn, .notif-del .icon-btn:focus-visible { opacity: 1; }
 .notif-icon { width: 32px; height: 32px; border-radius: 50%; background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; color: var(--brand); flex: none; }
 .notif-body { flex: 1; min-width: 0; }
 .notif-title { display: block; }
@@ -1068,6 +1080,7 @@ body.adrawer-open { overflow: hidden; }
 
 /* right-to-left languages (lang pack __dir => rtl): mirror the icons that point somewhere */
 /* an empty field with dir="auto" falls back to left-to-right: on a right-to-left page its placeholder belongs on the right */
+[dir="rtl"] .profile-name { text-align: right; } /* dir="auto" turns a Latin name left-to-right, which also moved it to the left */
 [dir="rtl"] input[dir="auto"]:placeholder-shown, [dir="rtl"] textarea[dir="auto"]:placeholder-shown { direction: rtl; }
 .editor-input::placeholder { font-family: var(--font); }
 [dir="rtl"] .editor-input { font-family: var(--font); } /* monospace fonts have no Arabic or Hebrew letters: the text font reads better */

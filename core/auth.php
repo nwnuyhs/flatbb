@@ -212,6 +212,31 @@ function can(string $permission): bool
     return (bool)hook('user.can', in_array($permission, $g['permissions'], true), ['permission' => $permission, 'user' => me(), 'group' => $g]);
 }
 
+/** Whether a member (not necessarily the visitor) may do something: the same rule as can(), with the member's own group. */
+function user_can(array $user, string $permission): bool
+{
+    $g = group_by_id((int)($user['group_id'] ?? 0));
+    if ($g === null) return false;
+    if ((int)$g['is_admin'] === 1) return true;
+    return (bool)hook('user.can', in_array($permission, $g['permissions'], true), ['permission' => $permission, 'user' => $user, 'group' => $g]);
+}
+
+/** The group a new sign-up joins: Admin → Settings → Registration, else Members. Never an administrator or moderator group. */
+function register_group_id(): int
+{
+    $g = group_by_id((int)setting('register_group', '0'));
+    if ($g !== null && (int)$g['is_admin'] === 0 && (int)$g['is_mod'] === 0) return (int)$g['id'];
+    return (int)val("SELECT id FROM fb_groups WHERE slug='member'");
+}
+
+/** Choices for the "Group for new members" setting: 0 = Members, then every group that is neither admin nor moderator. */
+function register_group_options(): array
+{
+    $out = ['0' => t('Members (default)')];
+    foreach (groups() as $id => $g) if ((int)$g['is_admin'] === 0 && (int)$g['is_mod'] === 0 && $g['slug'] !== 'member') $out[(string)$id] = (string)$g['name'];
+    return $out;
+}
+
 /** Group id list from a comma separated setting; empty means "everyone". */
 function group_allowed(string $csv, bool $guest_ok = true): bool
 {
@@ -436,7 +461,7 @@ function user_by_former_name(string $name): ?array
 
 function user_create(string $username, string $email, string $password, int $group_id = 0): int
 {
-    if ($group_id <= 0) $group_id = (int)val("SELECT id FROM fb_groups WHERE slug='member'");
+    if ($group_id <= 0) $group_id = register_group_id();
     save_settings(['stats_cache' => '']); // Statistics and Newest members cards cache for five minutes
     return db_insert('fb_users', [
         'username' => $username,

@@ -152,6 +152,9 @@ function md_table(array $lines, int &$i): string
 function md_inline(string $s): string
 {
     // backslash escapes: \* \_ \# \. and every other ASCII punctuation mark stands for the character itself (CommonMark)
+    // the text is escaped already, so \< \> \& \" \' arrive as a backslash before an entity: drop the backslash, keep the entity
+    // (the visual editor writes a typed "<" as "\<"; it showed as "&lt;" on the page)
+    $s = preg_replace('/\\\\(&(?:lt|gt|amp|quot|#0?39);)/', '$1', $s) ?? $s;
     $s = preg_replace_callback('/\\\\([!"#$%&\'()*+,\-.\/:;<=>?@\[\\\\\]^_`{|}~])/', static fn(array $m): string => '&#' . ord($m[1]) . ';', $s) ?? $s;
     // images ![alt](url)
     $s = preg_replace_callback('/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/', static function (array $m): string {
