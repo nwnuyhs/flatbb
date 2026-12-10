@@ -151,6 +151,7 @@ function admin_settings_fields(): array
             'posts_per_page' => ['number', t('Posts per page'), '', null, 5, 100],
             'post_image_max' => ['number', t('Max image width in posts (px)'), t('0 = as wide as the post. Writers can size a single image with ![alt|300](url).'), null, 0, 4000],
             'post_interval' => ['number', t('Seconds between posts'), '', null, 0, 3600],
+            'edit_minutes' => ['number', t('Members can edit their posts for (minutes)'), t('0 = any time. After that only moderators can edit a post or delete a reply, so nobody can rewrite what others already answered.'), null, 0, 525600],
             'new_user_limit_hours' => ['number', t('New account restriction (hours)'), t('0 disables the restriction.'), null, 0, 720],
             'new_user_max_posts' => ['number', t('Max posts during restriction'), '', null, 0, 100],
             'notify_keep_days' => ['number', t('Keep read notifications for (days)'), t('Older read notifications are deleted once a day. 0 keeps them until the member deletes them; members can always delete their own.'), null, 0, 3650],

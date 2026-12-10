@@ -125,6 +125,63 @@ function user_delete(int $uid): array
     return ['topics' => count($topics), 'replies' => $replies, 'files' => $n];
 }
 
+/**
+ * Remove topics (with every post in them) and single posts for good: the rows, their likes, notifications, review items,
+ * bookmarks, read marks, tags and uploaded files (a file another post also uses stays). Counts of what stays are brought
+ * up to date. Plugins clear their own rows on topic.after_delete / post.after_delete (ctx 'purged' => true).
+ * Callers check the permission (administrators) and that the content was deleted the usual way first.
+ * Returns ['topics' => n, 'replies' => n, 'files' => n].
+ */
+function content_purge(array $topic_ids, array $post_ids): array
+{
+    $topics = array_values(array_unique(array_filter(array_map('intval', $topic_ids))));
+    $tmarks = $topics !== [] ? sql_marks(count($topics)) : '0';
+    $in_topics = $topics !== [] ? array_map('intval', col('SELECT id FROM fb_posts WHERE topic_id IN (' . $tmarks . ')', $topics)) : [];
+    $posts = array_values(array_unique(array_merge($in_topics, array_filter(array_map('intval', $post_ids)))));
+    if ($topics === [] && $posts === []) return ['topics' => 0, 'replies' => 0, 'files' => 0];
+    $pmarks = $posts !== [] ? sql_marks(count($posts)) : '0';
+    $rows = $posts !== [] ? all('SELECT id, topic_id, user_id, floor FROM fb_posts WHERE id IN (' . $pmarks . ')', $posts) : [];
+    $replies = count(array_filter($rows, static fn(array $r): bool => (int)$r['floor'] > 0));
+    $touched = array_values(array_diff(array_unique(array_map(static fn(array $r): int => (int)$r['topic_id'], $rows)), $topics));
+    $authors = array_map(static fn(array $r): int => (int)$r['user_id'], $rows);
+    $cats = $topics !== [] ? array_map('intval', col('SELECT DISTINCT category_id FROM fb_topics WHERE id IN (' . $tmarks . ')', $topics)) : [];
+    $authors = array_merge($authors, $topics !== [] ? array_map('intval', col('SELECT user_id FROM fb_topics WHERE id IN (' . $tmarks . ')', $topics)) : []);
+    $tags = $topics !== [] ? array_map('intval', col('SELECT DISTINCT tag_id FROM fb_topic_tags WHERE topic_id IN (' . $tmarks . ')', $topics)) : [];
+    $likers = $posts !== [] ? array_map('intval', col('SELECT DISTINCT user_id FROM fb_likes WHERE post_id IN (' . $pmarks . ')', $posts)) : [];
+    $paths = $posts !== [] ? array_values(array_unique(array_map('strval', col('SELECT path FROM fb_attachments WHERE post_id IN (' . $pmarks . ')', $posts)))) : [];
+    $shared = $paths !== [] && $posts !== [] ? array_map('strval', col('SELECT DISTINCT path FROM fb_attachments WHERE path IN (' . sql_marks(count($paths)) . ') AND post_id NOT IN (' . $pmarks . ')', array_merge($paths, $posts))) : [];
+    tx(static function () use ($topics, $posts, $tmarks, $pmarks): void {
+        if ($posts !== []) {
+            q('DELETE FROM fb_likes WHERE post_id IN (' . $pmarks . ')', $posts);
+            q('DELETE FROM fb_notifications WHERE post_id IN (' . $pmarks . ')', $posts);
+            q('DELETE FROM fb_review WHERE post_id IN (' . $pmarks . ')', $posts);
+            q('DELETE FROM fb_attachments WHERE post_id IN (' . $pmarks . ')', $posts);
+            q('DELETE FROM fb_posts WHERE id IN (' . $pmarks . ')', $posts);
+        }
+        if ($topics !== []) {
+            q('DELETE FROM fb_notifications WHERE topic_id IN (' . $tmarks . ')', $topics);
+            q('DELETE FROM fb_review WHERE topic_id IN (' . $tmarks . ')', $topics);
+            q('DELETE FROM fb_bookmarks WHERE topic_id IN (' . $tmarks . ')', $topics);
+            q('DELETE FROM fb_topic_reads WHERE topic_id IN (' . $tmarks . ')', $topics);
+            q('DELETE FROM fb_topic_tags WHERE topic_id IN (' . $tmarks . ')', $topics);
+            q('DELETE FROM fb_topics WHERE id IN (' . $tmarks . ')', $topics);
+        }
+    });
+    // a rare administrator action, not a page: a few queries per item are fine here
+    foreach ($posts as $pid) search_delete_post($pid);
+    foreach ($topics as $tid) { search_delete_topic($tid); request_cache('topic_' . $tid, null, true); fire('topic.after_delete', ['topic_id' => $tid, 'purged' => true]); }
+    foreach (array_diff($posts, $in_topics) as $pid) fire('post.after_delete', ['post_id' => $pid, 'restored' => false, 'purged' => true]);
+    $n = 0;
+    foreach (array_diff($paths, $shared) as $path) if (upload_file_delete($path)) $n++;
+    foreach ($touched as $tid) topic_stats_refresh($tid);
+    foreach ($cats as $cid) category_refresh_stats($cid);
+    tags_refresh_counts($tags);
+    users_refresh_counts(array_merge($authors, $likers));
+    request_cache('review_count', null, true);
+    save_settings(['stats_cache' => '']);
+    return ['topics' => count($topics), 'replies' => $replies, 'files' => $n];
+}
+
 /** Remove a file under uploads/ (a stored path, with or without its ?v= stamp). Never leaves uploads/. */
 function upload_file_delete(string $path): bool
 {

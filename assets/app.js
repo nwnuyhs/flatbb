@@ -884,7 +884,10 @@
     backToPlace();
     window.addEventListener('load', backToPlace, { once: true });
   }
-  if (flash) setTimeout(function () { flash.classList.add('fade'); }, 4000);
+  if (flash) {
+    flash.hidden = false; // the layout hid it from the first paint when it was going to become a toast; otherwise it was never hidden
+    setTimeout(function () { flash.classList.add('fade'); setTimeout(function () { flash.remove(); }, 450); }, 4000); // gone, not just transparent: no empty gap above the page
+  }
   var target = location.hash === '#new' ? $('#new') : (location.hash.indexOf('#post-') === 0 ? $(location.hash) : null);
   if (target) {
     {

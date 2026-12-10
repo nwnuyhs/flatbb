@@ -56,6 +56,15 @@ function page(string $title, string $main, array $opts = []): never
     exit;
 }
 
+/** Whether the member card in this right column carries New Topic: the body gets .card-me-new so the list's own button is hidden from the first paint (CSS :has() only matches once the column has arrived, so the button showed and jumped). */
+function layout_card_has_new(string $right): bool
+{
+    $at = strpos($right, 'class="card card-me ');
+    if ($at === false) return false;
+    $end = strpos($right, '</section>', $at);
+    return str_contains($end === false ? substr($right, $at) : substr($right, $at, $end - $at), 'data-action="new"');
+}
+
 /** Default right-column cards; plugins add through region.sidebar.right.cards. */
 function sidebar_cards_default(): array
 {

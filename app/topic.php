@@ -178,7 +178,10 @@ function post_topic_visible(array $post): ?array
 function can_edit_post(array $post): bool
 {
     if (is_mod()) return true;
-    return uid() > 0 && (int)$post['user_id'] === uid() && can('edit_own');
+    if (uid() <= 0 || (int)$post['user_id'] !== uid() || !can('edit_own')) return false;
+    // Admin → Settings → Content: the edit window; a post still waiting in the review queue stays editable by its author
+    $minutes = (int)setting('edit_minutes', '0');
+    return $minutes <= 0 || (int)$post['is_deleted'] === REVIEW_PENDING || (int)$post['created_at'] >= now() - $minutes * 60;
 }
 
 /* ---------------------------------------------------------------- pages */
@@ -486,6 +489,13 @@ function topic_action(string $id): never
             topic_counts_refresh($topic);
             foreach (all('SELECT id,body FROM fb_posts WHERE topic_id=? AND is_deleted=0', [(int)$topic['id']]) as $p) search_index_post((int)$p['id'], (int)$topic['id'], (string)$topic['title'], (string)$p['body']);
             break;
+        case 'purge': // for good, by an administrator, and only once it was deleted the usual way
+            if (!is_admin()) forbidden();
+            if ((int)$topic['is_deleted'] !== 1) fail(t('Delete it first; a deleted topic can then be deleted permanently.'));
+            $r = content_purge([(int)$topic['id']], []);
+            admin_log('topic.purge', 'topic:' . (int)$topic['id'], (string)$topic['title'] . ' · ' . $r['replies'] . ' replies, ' . $r['files'] . ' files');
+            flash(t('Topic deleted permanently.'));
+            redirect(url('/'));
         case 'move':
             $cat = category_by_id(post_int('category_id'));
             if ($cat === null) fail(t('Please choose a category.'));
@@ -584,7 +594,16 @@ function post_delete(string $id): never
     $topic = $post ? post_topic_visible($post) : null;
     if ($post === null || $topic === null) not_found();
     if ((int)$post['floor'] === 0) fail(t('Delete the topic instead.'));
-    $restore = post_str('action', 20) === 'restore';
+    $action = post_str('action', 20);
+    if ($action === 'purge') { // for good, by an administrator, and only once it was deleted the usual way
+        if (!is_admin()) forbidden();
+        if ((int)$post['is_deleted'] !== 1) fail(t('Delete it first; a deleted reply can then be deleted permanently.'));
+        $r = content_purge([], [(int)$post['id']]);
+        admin_log('post.purge', 'post:' . (int)$post['id'], 'topic ' . (int)$topic['id'] . ', ' . $r['files'] . ' files');
+        flash(t('Reply deleted permanently.'));
+        redirect(topic_url($topic));
+    }
+    $restore = $action === 'restore';
     if ($restore ? !is_mod() : !can_edit_post($post)) forbidden();
     if ($restore && (int)$post['is_deleted'] !== 1) fail(t('This reply waits in the review queue.'), url('/review'));
     db_update('fb_posts', ['is_deleted' => $restore ? 0 : 1], 'id=?', [(int)$post['id']]);

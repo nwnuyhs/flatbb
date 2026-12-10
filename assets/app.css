@@ -295,7 +295,7 @@ body.no-left.no-right.page-wide .page-grid { max-width: none; }
 .me-more .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .me-count { min-width: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--brand); color: var(--brand-text); font-size: var(--font-size-xs); line-height: 16px; text-align: center; }
 /* wide screens: the member card beside the list carries New Topic, so the list head keeps the row for its tabs */
-@media (min-width: 1201px) { body:has(.col-right .card-me [data-action="new"]) .list-new-topic { display: none; } }
+@media (min-width: 1201px) { body.card-me-new .list-new-topic, body:has(.col-right .card-me [data-action="new"]) .list-new-topic { display: none; } }
 .stat-list { list-style: none; margin: 0; padding: 0; }
 .stat-list li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
 .stat-list li:last-child { border: 0; }

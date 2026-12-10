@@ -418,6 +418,8 @@ function display_name_check(array $user, string $name): string
 {
     if ($name === '') return '';
     if (mb_strlen($name) > 30) return t('A display name has at most %d characters.', 30);
+    // a name, not an advert: no web addresses (a link belongs in the profile's website field)
+    if (preg_match('~https?://|www\.|\.(com|net|org|ir|cn|ru|io|info|xyz|top|site|online|shop|vip|cc|me)\b~iu', $name) === 1) return t('A display name cannot be a web address.');
     $other = user_by_name($name);
     if ($other !== null && (int)$other['id'] !== (int)$user['id']) return t('That is the username of another member.');
     return '';

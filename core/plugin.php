@@ -160,14 +160,15 @@ function plugin_settings_form(string $id): string
     $html = '';
     foreach (plugin_settings_schema($id) as $key => $def) {
         $type = (string)($def['type'] ?? 'text');
-        $label = (string)($def['label'] ?? ucfirst(str_replace('_', ' ', $key)));
-        $help = isset($def['help']) ? '<div class="form-help">' . h((string)$def['help']) . '</div>' : '';
+        // labels, help and option names are English in the manifest and go through t(): the plugin's own lang/<code>.php (or the site's pack) translates them
+        $label = t((string)($def['label'] ?? ucfirst(str_replace('_', ' ', $key))));
+        $help = isset($def['help']) ? '<div class="form-help">' . h(t((string)$def['help'])) . '</div>' : '';
         $name = 'plugin_' . h($key);
         $v = $values[$key] ?? '';
         $field = match ($type) {
             'checkbox', 'bool' => '<label class="check"><input type="checkbox" name="' . $name . '" value="1"' . ($v ? ' checked' : '') . '> ' . h($label) . '</label>',
             'textarea', 'html', 'code' => '<textarea name="' . $name . '" rows="' . (int)($def['rows'] ?? 5) . '"' . ($type === 'code' ? ' class="mono"' : '') . '>' . h((string)$v) . '</textarea>',
-            'select' => '<select name="' . $name . '">' . implode('', array_map(static fn($k, $l): string => '<option value="' . h((string)$k) . '"' . ((string)$k === (string)$v ? ' selected' : '') . '>' . h((string)$l) . '</option>', array_keys((array)($def['options'] ?? [])), (array)($def['options'] ?? []))) . '</select>',
+            'select' => '<select name="' . $name . '">' . implode('', array_map(static fn($k, $l): string => '<option value="' . h((string)$k) . '"' . ((string)$k === (string)$v ? ' selected' : '') . '>' . h(t((string)$l)) . '</option>', array_keys((array)($def['options'] ?? [])), (array)($def['options'] ?? []))) . '</select>',
             'number' => '<input type="number" name="' . $name . '" value="' . h((string)$v) . '"' . (isset($def['min']) ? ' min="' . (int)$def['min'] . '"' : '') . (isset($def['max']) ? ' max="' . (int)$def['max'] . '"' : '') . '>',
             'color' => '<input type="color" name="' . $name . '" value="' . h((string)$v ?: '#000000') . '">',
             'icon' => icon_picker('plugin_' . $key, (string)$v, ['upload' => false]), // built-in, emoji or one of Your icons (uploads go through Menus or Categories)

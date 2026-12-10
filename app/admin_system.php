@@ -83,7 +83,7 @@ function admin_page_plugins(): never
         $form = plugin_settings_form($sid);
         $links = [];
         foreach ((array)($m['admin_pages'] ?? []) as $key => $def) {
-            $label = is_array($def) ? (string)($def['label'] ?? $key) : (string)$key;
+            $label = is_array($def) ? t((string)($def['label'] ?? $key)) : (string)$key;
             if ($label !== '') $links[$label] = url('/admin/ext/' . $sid . '/' . $key);
         }
         $before = (string)hook('admin.plugin_settings.before', '', ['id' => $sid, 'manifest' => $m]); // e.g. the marketplace's licence block for a paid plugin

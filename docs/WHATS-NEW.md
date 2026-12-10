@@ -2,6 +2,15 @@
 
 The changes that matter when you write a plugin or a theme, newest release first. Everything else a release brings is in the release notes on GitHub: https://github.com/nwnuyhs/flatbb/releases
 
+## 0.2.7 (not released yet)
+
+- **Delete permanently:** an administrator can remove a reply or a topic for good once it has been deleted the usual way ("Delete permanently" next to Restore). It takes the post rows, likes, notifications, review items, bookmarks, read marks, tags and uploaded files (a file another post also uses stays), and recounts what stays. `content_purge(array $topic_ids, array $post_ids)`; `topic.after_delete` and `post.after_delete` carry `'purged' => true` so a plugin can drop its own rows. Each purge goes to the admin log. Requested by [milad](https://www.flatbb.com/t/219) and earlier by [Arruba](https://www.flatbb.com/t/163).
+- **Edit window:** Admin → Settings → Content → **Members can edit their posts for (minutes)** (`edit_minutes`, default 0 = any time). After it, only moderators can edit a post or delete a reply; a post waiting in the review queue stays editable by its author. `can_edit_post()` applies it. Suggested by [Arruba](https://www.flatbb.com/t/213).
+- **Plugin settings are translated:** the labels, help, select choices and admin page labels of a plugin manifest go through `t()`, so the plugin's own `lang/<code>.php` translates them. Requested by [wfsdaj](https://www.flatbb.com/t/222).
+- **Fix: the green message after saving left an empty gap** where it had faded out; it is removed now. After a form that brings the page back to the same place, the message became a toast but showed for a moment first. It is hidden from the first paint now. Reported by [milad](https://www.flatbb.com/t/227) and [Arruba](https://www.flatbb.com/t/216).
+- **Fix: the list's New Topic button showed for a moment and then moved** on wide screens when the member card carries New Topic. The body gets the class `card-me-new` from the server (`layout_card_has_new()`), so the button is hidden from the first paint. Reported by [Arruba](https://www.flatbb.com/t/216).
+- A display name cannot be a web address (`display_name_check()`); the profile's website field is the place for a link.
+
 ## 0.2.6
 
 - **Right-to-left placeholders:** on an RTL page (Persian, Arabic, Hebrew) the title and editor placeholders sit on the right; an empty `dir="auto"` field had fallen back to left-to-right. The editor placeholder uses the text font, and on RTL pages the editor itself does (monospace fonts have no Arabic letters). Reported by [idmal](https://www.flatbb.com/t/200).

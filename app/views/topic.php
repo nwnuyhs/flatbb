@@ -43,6 +43,7 @@ ob_start(); ?>
             <a href="<?= h(url('/review')) ?>"><?= icon('shield') ?><?= t('Review queue') ?></a>
           <?php elseif ((int)$topic['is_deleted'] === 1 && is_mod()): ?>
             <?= action_form(url('/t/' . $topic['id'] . '/action'), '<button type="submit">' . icon('refresh') . t('Restore') . '</button>', ['action' => 'restore']) ?>
+            <?php if (is_admin()): ?><?= action_form(url('/t/' . $topic['id'] . '/action'), '<button type="submit" class="danger">' . icon('trash') . t('Delete permanently') . '</button>', ['action' => 'purge'], '', t('Delete this topic for good, with every reply and uploaded file in it? This cannot be undone.')) ?><?php endif; ?>
           <?php elseif ((int)$topic['is_deleted'] !== 1): ?>
             <?= action_form(url('/t/' . $topic['id'] . '/action'), '<button type="submit" class="danger">' . icon('trash') . t('Delete topic') . '</button>', ['action' => 'delete'], '', t('Delete this topic?')) ?>
           <?php endif; ?>

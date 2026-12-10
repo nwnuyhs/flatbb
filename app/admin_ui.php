@@ -35,7 +35,7 @@ function admin_menu_items(string $active): array
     unset($it);
     foreach (plugin_manifests() as $id => $m) {
         foreach ((array)($m['admin_pages'] ?? []) as $key => $def) {
-            $label = is_array($def) ? (string)($def['label'] ?? $key) : (string)$m['name'];
+            $label = is_array($def) ? t((string)($def['label'] ?? $key)) : t((string)$m['name']); // English in the manifest, translated by the plugin's lang/<code>.php
             if ($label === '') continue; // pages with an empty label are actions, not menu entries
             $items['ext.' . $id . '.' . $key] = ['label' => $label, 'icon' => 'puzzle', 'group' => t('Plugins'), 'url' => url('/admin/ext/' . $id . '/' . $key), 'active' => $active === 'ext.' . $id . '.' . $key];
         }

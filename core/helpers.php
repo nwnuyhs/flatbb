@@ -377,6 +377,7 @@ function setting_defaults(): array
         'review_first_posts' => '0',
         'review_notify' => '1',
         'notify_keep_days' => '90',
+        'edit_minutes' => '0',
         'display_name_days' => '30',
         'post_interval' => '15',
         'new_user_limit_hours' => '24',

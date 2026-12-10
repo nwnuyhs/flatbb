@@ -53,7 +53,7 @@ $unread = notifications_unread();
 <?= raw(str_replace('{nonce}', csp_nonce(), setting('head_code'))) ?>
 <?= raw($head) ?>
 </head>
-<body class="<?= h($class) ?><?= $has_left ? '' : ' no-left' ?><?= $has_right ? (setting('right_follow', '1') === '1' ? ' right-follow' : '') : ' no-right' ?>"<?= (int)setting('post_image_max', '0') > 0 ? ' style="--post-img-max:' . (int)setting('post_image_max') . 'px"' : '' ?>>
+<body class="<?= h($class) ?><?= $has_left ? '' : ' no-left' ?><?= $has_right ? (setting('right_follow', '1') === '1' ? ' right-follow' : '') . (layout_card_has_new((string)$right) ? ' card-me-new' : '') : ' no-right' ?>"<?= (int)setting('post_image_max', '0') > 0 ? ' style="--post-img-max:' . (int)setting('post_image_max') . 'px"' : '' ?>>
 <header class="topbar" data-slot="header">
   <div class="container topbar-inner">
     <?php if ($has_left): ?><button class="icon-btn drawer-toggle" type="button" aria-label="<?= t('Menu') ?>" data-toggle="drawer"><?= icon('menu') ?></button><?php endif; ?>
@@ -77,7 +77,7 @@ $unread = notifications_unread();
     <?= raw($left) ?>
   </aside><?php endif; ?>
   <main class="col-main" data-slot="main">
-    <?php if ($flash): ?><div class="flash flash-<?= h($flash['type']) ?>" data-flash><?= h($flash['message']) ?></div><?php endif; ?>
+    <?php if ($flash): /* after saving a form the page comes back where it was and app.js turns the message into a toast: hide it before it is painted, or it shows for a moment and jumps */ ?><div class="flash flash-<?= h($flash['type']) ?>" data-flash><?= h($flash['message']) ?></div><?= raw(script_tag("try{var k=JSON.parse(sessionStorage.getItem('fb_keep_place')||'null');if(k&&Date.now()-k.t<20000&&k.path===location.pathname+location.search&&!location.hash)document.currentScript.previousElementSibling.hidden=true;}catch(e){}")) ?><?php endif; ?>
     <?= raw($top) ?>
     <?php if ($breadcrumbs !== []): ?><nav class="breadcrumbs"><a href="<?= h(url('/')) ?>"><?= t('Home') ?></a><?php foreach ($breadcrumbs as $b): ?><span>/</span><?= $b[1] !== '' ? '<a href="' . h($b[1]) . '">' . h($b[0]) . '</a>' : '<span>' . h($b[0]) . '</span>' ?><?php endforeach; ?></nav><?php endif; ?>
     <?= region('main.before', ['title' => $title]) ?>
