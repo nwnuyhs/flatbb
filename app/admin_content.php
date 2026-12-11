@@ -119,9 +119,10 @@ function admin_page_tags(): never
             admin_log('tag.delete', '#' . $id);
             flash(t('Tag deleted.'));
         } else {
-            $name = tag_normalize(post_str('name', 30));
-            if ($name === '') fail(t('Invalid tag name.'));
-            $dupe = one('SELECT id FROM fb_tags WHERE slug=? AND id<>?', [$name, $id]);
+            $name = tag_display(post_str('name', 30));
+            $slug = tag_normalize($name);
+            if ($slug === '') fail(t('Invalid tag name.'));
+            $dupe = one('SELECT id FROM fb_tags WHERE slug=? AND id<>?', [$slug, $id]);
             if ($dupe !== null) {
                 foreach (col('SELECT topic_id FROM fb_topic_tags WHERE tag_id=?', [$id]) as $tid) db_insert_ignore('fb_topic_tags', ['topic_id' => (int)$tid, 'tag_id' => (int)$dupe['id']]);
                 db_delete('fb_topic_tags', 'tag_id=?', [$id]);
@@ -130,7 +131,7 @@ function admin_page_tags(): never
                 admin_log('tag.merge', '#' . $id, 'into ' . $name);
                 flash(t('Tag merged into %s.', $name));
             } else {
-                db_update('fb_tags', ['name' => $name, 'slug' => $name], 'id=?', [$id]);
+                db_update('fb_tags', ['name' => $name, 'slug' => $slug], 'id=?', [$id]);
                 admin_log('tag.rename', '#' . $id, $name);
                 flash(t('Tag renamed.'));
             }

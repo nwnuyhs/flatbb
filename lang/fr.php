@@ -956,6 +956,7 @@ Sinon, ouvrez ce lien dans les 7 jours : il rétablit cette adresse et déconnec
     'Verified' => 'Vérifiée',
     'Verify' => 'Vérifier',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Vérifiez cette adresse pour protéger votre compte : nous lui envoyons un code à 6 chiffres.',
+    'Video and audio player' => 'Lecteur vidéo et audio',
     'View' => 'Voir',
     'View all' => 'Tout voir',
     'View forum' => 'Voir le forum',

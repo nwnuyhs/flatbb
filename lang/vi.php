@@ -956,6 +956,7 @@ Nếu không phải bạn, hãy mở liên kết sau trong vòng 7 ngày để k
     'Verified' => 'Đã xác minh',
     'Verify' => 'Xác minh',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Xác minh địa chỉ này để bảo vệ tài khoản: chúng tôi sẽ gửi mã gồm 6 chữ số.',
+    'Video and audio player' => 'Trình phát video và âm thanh',
     'View' => 'Xem',
     'View all' => 'Xem tất cả',
     'View forum' => 'Xem diễn đàn',

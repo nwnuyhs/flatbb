@@ -957,6 +957,7 @@ If you did not, open this link within 7 days: it puts this address back and sign
     'Verified' => 'تأییدشده',
     'Verify' => 'تأیید',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'برای ایمنی حساب این نشانی را تأیید کنید: یک کد ۶ رقمی برایش می‌فرستیم.',
+    'Video and audio player' => 'پخش‌کنندهٔ ویدیو و صدا',
     'View' => 'مشاهده',
     'View all' => 'مشاهده همه',
     'View forum' => 'دیدن انجمن',

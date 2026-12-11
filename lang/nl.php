@@ -956,6 +956,7 @@ Zo niet, open dan binnen 7 dagen deze link: die zet dit adres terug en meldt je 
     'Verified' => 'Geverifieerd',
     'Verify' => 'Bevestigen',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Bevestig dit adres om je account te beveiligen: we sturen er een code van 6 cijfers naartoe.',
+    'Video and audio player' => 'Video- en audiospeler',
     'View' => 'Bekijken',
     'View all' => 'Alles bekijken',
     'View forum' => 'Forum bekijken',

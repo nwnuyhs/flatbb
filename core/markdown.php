@@ -161,6 +161,10 @@ function md_inline(string $s): string
         $u = md_safe_url(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8'), true);
         if ($u === '') return $m[0];
         $alt = $m[1];
+        // ![title](file.mp4) / ![title](file.mp3): the browser's own player, part of the post itself (no plugin to switch off)
+        $kind = md_media_kind($u);
+        if ($kind === 'video') return '<video class="md-video" src="' . h($u) . '" controls preload="metadata" playsinline' . ($alt !== '' ? ' title="' . $alt . '"' : '') . '></video>';
+        if ($kind === 'audio') return '<audio class="md-audio" src="' . h($u) . '" controls preload="metadata"' . ($alt !== '' ? ' title="' . $alt . '"' : '') . '></audio>';
         $width = '';
         if (preg_match('/^(.*?)\|(\d{2,4})$/', $alt, $w)) { $alt = $w[1]; $width = ' width="' . (int)$w[2] . '"'; } // ![alt|300](url): display width in pixels
         return '<img src="' . h($u) . '" alt="' . $alt . '"' . $width . ' loading="lazy">';
@@ -195,6 +199,15 @@ function md_link(string $url, string $label_html): string
     $external = !str_starts_with($url, base_url()) && !str_starts_with($url, '/');
     $attr = $external ? ' rel="nofollow ugc noopener" target="_blank"' : '';
     return '<a href="' . h($url) . '"' . $attr . '>' . $label_html . '</a>';
+}
+
+/** 'video', 'audio' or '' from the file extension of a media URL (the query string and fragment are ignored). */
+function md_media_kind(string $url): string
+{
+    $ext = strtolower(pathinfo((string)parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+    if (in_array($ext, ['mp4', 'webm', 'ogv', 'm4v', 'mov'], true)) return 'video';
+    if (in_array($ext, ['mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac', 'aac'], true)) return 'audio';
+    return '';
 }
 
 /** Allow http(s), mailto and site-relative URLs only. */

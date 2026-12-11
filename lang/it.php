@@ -956,6 +956,7 @@ Altrimenti apri questo link entro 7 giorni: rimette questo indirizzo e disconnet
     'Verified' => 'Verificato',
     'Verify' => 'Verifica',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Verifica questo indirizzo per proteggere l’account: gli inviamo un codice di 6 cifre.',
+    'Video and audio player' => 'Lettore video e audio',
     'View' => 'Visualizza',
     'View all' => 'Vedi tutto',
     'View forum' => 'Vedi il forum',

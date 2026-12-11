@@ -630,6 +630,8 @@ table.sortable tr:hover .drag-grip { color: var(--text-muted); }
 .post-content blockquote { margin: 0 0 1em; padding: 6px 14px; border-inline-start: 3px solid var(--brand); background: var(--panel-2); color: var(--text-muted); border-radius: 0; border-start-end-radius: 4px; border-end-end-radius: 4px; }
 .post-content blockquote > :last-child { margin-bottom: 0; }
 .post-content img { border-radius: var(--radius-sm); max-height: 600px; max-width: min(100%, var(--post-img-max, 100%)); height: auto; }
+.md-video { display: block; width: 100%; max-width: 720px; max-height: 600px; border-radius: var(--radius-sm); background: #000; }
+.md-audio { display: block; width: 100%; max-width: 480px; }
 .post-tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 2px; }
 .post-content ul, .post-content ol { padding-inline-start: 1.6em; margin: 0 0 1em; }
 .post-content .table-wrap { overflow-x: auto; max-width: 100%; margin-bottom: 1em; -webkit-overflow-scrolling: touch; contain: inline-size; } /* contain: the wide table must not widen the column */

@@ -956,6 +956,7 @@ If you did not, open this link within 7 days: it puts this address back and sign
     'Verified' => '已验证',
     'Verify' => '验证',
     'Verify this address to secure your account: we send it a 6-digit code.' => '验证这个邮箱以保护你的账号：我们会发送一个 6 位验证码。',
+    'Video and audio player' => '视频和音频播放器',
     'View' => '查看',
     'View all' => '查看全部',
     'View forum' => '查看论坛',

@@ -3,21 +3,29 @@
  * Tags. Free-form, lowercase, up to 5 per topic.
  */
 
+/** A tag's address (slug): lowercase, spaces become hyphens. "Feature request" and "feature-request" are the same tag. */
 function tag_normalize(string $name): string
 {
-    $name = mb_strtolower(trim($name));
-    $name = preg_replace('/[^\p{L}\p{N}. -]+/u', '', $name) ?? '';
-    $name = preg_replace('/\s+/', '-', trim($name)) ?? '';
-    return cut($name, 30, '');
+    return cut(str_replace(' ', '-', tag_display($name)), 30, '');
 }
 
-/** Parse "a, b, c" into normalized unique names (max 5). */
+/** A tag's shown name: lowercase, words keep their spaces (natural in every script, RTL included). */
+function tag_display(string $name): string
+{
+    $name = mb_strtolower(trim($name));
+    $name = preg_replace('/[^\p{L}\p{N}\p{M}. -]+/u', '', $name) ?? '';
+    return cut(trim(preg_replace('/\s+/u', ' ', $name) ?? ''), 30, '');
+}
+
+/** Parse "a, b c, d" into unique tag names (max 5). Commas separate tags (also ， 、 ، ; ；); a space stays inside a tag. */
 function tags_parse(string $csv): array
 {
     $out = [];
-    foreach (preg_split('/[,\s]+/', $csv) ?: [] as $raw) {
-        $n = tag_normalize($raw);
-        if (mb_strlen($n) >= 2 && !in_array($n, $out, true)) $out[] = $n;
+    $slugs = [];
+    foreach (preg_split('/[,，、،;；]+/u', $csv) ?: [] as $raw) {
+        $n = tag_display($raw);
+        $slug = tag_normalize($n);
+        if (mb_strlen($slug) >= 2 && !in_array($slug, $slugs, true)) { $out[] = $n; $slugs[] = $slug; }
         if (count($out) >= 5) break;
     }
     return $out;
@@ -43,7 +51,7 @@ function topic_set_tags(int $topic_id, array $names): void
         $slug = tag_normalize($n);
         if ($slug === '') continue;
         $id = (int)(val('SELECT id FROM fb_tags WHERE slug=?', [$slug]) ?? 0);
-        if ($id === 0) $id = db_insert('fb_tags', ['name' => $slug, 'slug' => $slug, 'topic_count' => 0]);
+        if ($id === 0) $id = db_insert('fb_tags', ['name' => tag_display($n), 'slug' => $slug, 'topic_count' => 0]);
         $new[] = $id;
     }
     foreach (array_diff($old, $new) as $id) {

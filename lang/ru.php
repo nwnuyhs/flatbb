@@ -956,6 +956,7 @@ If you did not, open this link within 7 days: it puts this address back and sign
     'Verified' => 'Подтверждено',
     'Verify' => 'Подтвердить',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Подтвердите этот адрес, чтобы защитить аккаунт: мы отправим на него 6-значный код.',
+    'Video and audio player' => 'Видео- и аудиоплеер',
     'View' => 'Просмотр',
     'View all' => 'Показать все',
     'View forum' => 'Открыть форум',

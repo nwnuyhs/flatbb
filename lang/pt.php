@@ -956,6 +956,7 @@ Se não foi, abra esta ligação nos próximos 7 dias: repõe este endereço e t
     'Verified' => 'Verificado',
     'Verify' => 'Verificar',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Verifique este endereço para proteger a sua conta: enviamos-lhe um código de 6 dígitos.',
+    'Video and audio player' => 'Leitor de vídeo e áudio',
     'View' => 'Ver',
     'View all' => 'Ver tudo',
     'View forum' => 'Ver o fórum',

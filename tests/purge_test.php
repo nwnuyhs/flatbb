@@ -84,3 +84,20 @@ function test_layout_card_has_new_reads_the_member_card_only(): void
     test_same(false, layout_card_has_new('<section class="card card-me card-me-card"></section><section class="card"><a data-action="new"></a></section>'), 'a button in another card does not count');
     test_same(false, layout_card_has_new('<section class="card"></section>'), 'no member card');
 }
+
+function test_md_video_and_audio_players(): void
+{
+    $html = md("![Trailer](https://example.com/media/trailer.mp4?v=2)");
+    test_same(true, str_contains($html, '<video class="md-video" src="https://example.com/media/trailer.mp4?v=2" controls'), 'an .mp4 image becomes a video player');
+    test_same(true, str_contains(md('![Song](/uploads/a.mp3)'), '<audio class="md-audio" src="/uploads/a.mp3" controls'), 'an .mp3 becomes an audio player');
+    test_same(true, str_contains(md('![Pic](https://example.com/a.png)'), '<img src="https://example.com/a.png"'), 'pictures stay pictures');
+    test_same(false, str_contains(md('![x](javascript:alert(1).mp4)'), '<video'), 'unsafe addresses stay text');
+}
+
+function test_tags_keep_words_with_spaces(): void
+{
+    test_same(['feature request', 'php'], tags_parse('Feature  Request, php'), 'a comma separates tags; a space stays inside one');
+    test_same(['داستان کوتاه', 'رمان'], tags_parse('داستان کوتاه، رمان'), 'Persian words keep their space');
+    test_same('feature-request', tag_normalize('feature request'), 'the address uses a hyphen');
+    test_same(['feature request'], tags_parse('feature request, Feature-Request'), 'the same tag twice counts once');
+}

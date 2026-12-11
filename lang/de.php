@@ -956,6 +956,7 @@ Wenn nicht, öffne innerhalb von 7 Tagen diesen Link: Er stellt diese Adresse wi
     'Verified' => 'Bestätigt',
     'Verify' => 'Bestätigen',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Bestätige diese Adresse, um dein Konto zu schützen: Wir senden ihr einen 6-stelligen Code.',
+    'Video and audio player' => 'Video- und Audioplayer',
     'View' => 'Ansehen',
     'View all' => 'Alle anzeigen',
     'View forum' => 'Forum ansehen',

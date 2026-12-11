@@ -10,6 +10,10 @@ The changes that matter when you write a plugin or a theme, newest release first
 - **Fix: the green message after saving left an empty gap** where it had faded out; it is removed now. After a form that brings the page back to the same place, the message became a toast but showed for a moment first. It is hidden from the first paint now. Reported by [milad](https://www.flatbb.com/t/227) and [Arruba](https://www.flatbb.com/t/216).
 - **Fix: the list's New Topic button showed for a moment and then moved** on wide screens when the member card carries New Topic. The body gets the class `card-me-new` from the server (`layout_card_has_new()`), so the button is hidden from the first paint. Reported by [Arruba](https://www.flatbb.com/t/216).
 - A display name cannot be a web address (`display_name_check()`); the profile's website field is the place for a link.
+- **Video and audio in posts:** `![title](https://….mp4)` plays in the browser's own video player and `![title](https://….mp3)` in its audio player (mp4, webm, ogv, m4v, mov; mp3, m4a, ogg, oga, opus, wav, flac, aac). Players are part of the post, so they work without a plugin. `md_media_kind()`, classes `.md-video` and `.md-audio`. Requested by [jason01](https://www.flatbb.com/t/231).
+- **Tags with spaces:** only a comma separates tags (also `，`, `、`, `،`, `;`), so "feature request" is one tag and keeps its space when shown; its address stays `/tag/feature-request`. `tag_display()` gives the shown name; `tag_normalize()` still gives the slug. Requested by [jason01](https://www.flatbb.com/t/231).
+- The Newest members card and the account menu show display names when they are on. Requested by [jason01](https://www.flatbb.com/t/231).
+- Hiding Language or the theme switch in Admin → Widgets → header.right now also hides them in the phone menu. Reported by [jason01](https://www.flatbb.com/t/231).
 
 ## 0.2.6
 

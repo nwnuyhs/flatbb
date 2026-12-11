@@ -596,10 +596,12 @@ function user_menu_items(array $me): array
  */
 function quick_prefs_html(): array
 {
-    $buttons = '<button class="qp-btn theme-toggle" type="button" data-toggle="theme" aria-label="' . t('Toggle theme') . '" title="' . t('Toggle theme') . '">' . icon('sun', 'theme-sun') . icon('moon', 'theme-moon') . '</button>';
+    // the same switches as the header: what an admin hid in Admin → Widgets → header.right stays hidden on phones too
+    $hidden = layout_hidden_items('header.right');
+    $buttons = isset($hidden['theme']) ? '' : '<button class="qp-btn theme-toggle" type="button" data-toggle="theme" aria-label="' . t('Toggle theme') . '" title="' . t('Toggle theme') . '">' . icon('sun', 'theme-sun') . icon('moon', 'theme-moon') . '</button>';
     $row = '';
     $langs = lang_available();
-    if (count($langs) > 1) {
+    if (count($langs) > 1 && !isset($hidden['lang'])) {
         $buttons .= '<button class="qp-btn" type="button" data-qp-langs aria-expanded="false" aria-label="' . t('Language') . '" title="' . t('Language') . '">' . icon('languages') . '</button>';
         $pills = '';
         foreach ($langs as $code => $name) $pills .= '<button type="submit" name="code" value="' . h((string)$code) . '"' . ($code === lang_code() ? ' class="active"' : '') . '>' . h((string)$name) . '</button>';

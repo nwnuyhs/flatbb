@@ -956,6 +956,7 @@ Si no fuiste tú, abre este enlace en los próximos 7 días: devuelve esta direc
     'Verified' => 'Verificado',
     'Verify' => 'Verificar',
     'Verify this address to secure your account: we send it a 6-digit code.' => 'Verifica esta dirección para proteger tu cuenta: le enviamos un código de 6 dígitos.',
+    'Video and audio player' => 'Reproductor de vídeo y audio',
     'View' => 'Ver',
     'View all' => 'Ver todo',
     'View forum' => 'Ver el foro',
