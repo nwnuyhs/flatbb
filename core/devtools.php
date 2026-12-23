@@ -413,6 +413,7 @@ function test_boot(): void
 {
     $dir = sys_get_temp_dir() . '/flatbb-test-' . getmypid();
     @mkdir($dir, 0777, true);
+    if (!is_dir(CACHE_DIR)) @mkdir(CACHE_DIR, 0755, true); // a fresh checkout has no data/cache; app_boot() makes it on a site
     config(null, null, ['db' => ['driver' => 'sqlite', 'path' => $dir . '/test.sqlite'], 'secret' => str_repeat('t', 32), 'debug' => true, 'lang' => 'en']);
     $_SERVER['HTTP_HOST'] = 'localhost';
     $_SERVER['SCRIPT_NAME'] = '/index.php';
