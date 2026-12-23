@@ -130,5 +130,5 @@ function category_list(string $slug, string $mode, string $period = 'week'): nev
         'heading' => $heading, 'empty' => $mode === 'unread' ? t('Nothing unread here.') : t('No topics in this category yet.'),
         'new' => $mode === 'latest' && $p['page'] === 1 ? topic_list_new_config($list['topics'], $ids) : null,
     ]);
-    page($c['name'], $main, ['class' => 'page-list page-category', 'top' => category_bar('category'), 'description' => (string)$c['description'], 'breadcrumbs' => [[t('Categories'), url('/categories')], [$c['name'], '']]]);
+    page($c['name'], $main, ['class' => 'page-list page-category', 'top' => category_bar('category'), 'description' => md_excerpt((string)$c['description'], 300), 'breadcrumbs' => [[t('Categories'), url('/categories')], [$c['name'], '']]]);
 }

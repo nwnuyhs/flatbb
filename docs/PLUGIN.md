@@ -90,8 +90,11 @@ Declare a schema; the admin page renders the form and validates input:
     'html'      => ['type' => 'html', 'label' => 'Custom HTML', 'rows' => 6],
     'color'     => ['type' => 'color', 'label' => 'Accent', 'default' => '#e7672e'],
     'icon'      => ['type' => 'icon', 'label' => 'Icon', 'default' => 'star'],
+    'token'     => ['type' => 'secret', 'label' => 'API token', 'default' => '', 'max' => 500],
 ],
 ```
+
+A `secret` setting is for a key, token or password (`requires` FlatBB 0.2.7): once saved it is never printed again, the form shows "Saved · ends in …ab12" with Change and Remove. Never use `text` for one. Read it with `plugin_setting()` like any other.
 
 An `icon` setting shows the site's icon field (the same one Admin → Categories and Menus use): the built-in icons, an emoji, or one of the icons the admin uploaded. Draw the stored value with `icon_any($value)`; never store an icon of your own in another format. In a form of your own, use `icon_picker($name, $value)` and read it back with `icon_from_post($name)`.
 

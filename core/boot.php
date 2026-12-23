@@ -50,6 +50,12 @@ function debug_mode(): bool
 
 set_error_handler(static function (int $no, string $str, string $file, int $line): bool {
     if (!(error_reporting() & $no)) return false;
+    // "deprecated" is advice for a later PHP version, not a failure: a new PHP release must never stop a site or an install
+    // (PHP 8.5 deprecated curl_close() and imagedestroy()). It only goes to the PHP log, in debug mode.
+    if ($no === E_DEPRECATED || $no === E_USER_DEPRECATED) {
+        if (debug_mode()) @error_log('[flatbb] deprecated: ' . $str . ' in ' . $file . ':' . $line);
+        return true;
+    }
     throw new ErrorException($str, 0, $no, $file, $line);
 });
 

@@ -20,6 +20,17 @@ function md(string $text): string
     return (string)hook('markdown.after', $html);
 }
 
+/**
+ * One line of Markdown without a paragraph around it: bold, italic, strikethrough, inline code and links, for short texts such as
+ * a category description. Pictures, headings and lists are not made; line breaks become spaces.
+ */
+function md_line(string $text): string
+{
+    $ph = [];
+    $text = preg_replace('/!(?=\[[^\]]*\]\()/', '', trim(preg_replace('/\s+/', ' ', $text) ?? $text)) ?? $text; // ![alt](url) → a link
+    return strtr(md_inline(h(md_fences($text, $ph, false))), $ph);
+}
+
 /** Replace fenced and inline code with placeholders. $escaped: whether $text already went through h(). */
 function md_fences(string $text, array &$ph, bool $escaped): string
 {

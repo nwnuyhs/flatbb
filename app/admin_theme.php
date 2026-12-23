@@ -27,7 +27,7 @@ function admin_page_themes(): never
     }
     $sid = get_str('settings', 40);
     if ($sid !== '' && $sid === $on && ($m = plugin_manifest($sid)) !== null) {
-        $form = plugin_settings_form($sid);
+        $form = plugin_settings_form($sid, admin_url('themes', ['settings' => $sid]));
         $body = $form !== ''
             ? '<form method="post" action="' . h($back) . '">' . csrf_field() . '<input type="hidden" name="action" value="settings"><input type="hidden" name="id" value="' . h($sid) . '">' . $form . admin_form_actions(t('Save'), $back) . '</form>'
             : '<p class="muted">' . t('This theme has no settings.') . '</p>';
@@ -42,6 +42,7 @@ function admin_page_themes(): never
 function admin_themes_post(string $back): never
 {
     $id = post_str('id', 40);
+    if (post_str('do', 10) !== '') plugin_secret_action(theme_enabled_id()); // Remove / Undo on a saved key
     $known = static fn(string $id): bool => $id !== '' && isset(themes()[$id]);
     try {
         switch (post_str('action', 20)) {

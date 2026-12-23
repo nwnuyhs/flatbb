@@ -141,6 +141,11 @@ function plugin_settings_from_post(string $id, array $post): array
     foreach (plugin_settings_schema($id) as $key => $def) {
         $type = (string)($def['type'] ?? 'text');
         $raw = $post[$key] ?? null;
+        if ($type === 'secret') { // never shown again: empty keeps the saved value, "Remove the saved key" clears it
+            if (is_string($raw) && trim($raw) !== '') $out[$key] = cut(trim($raw), (int)($def['max'] ?? 500), '');
+            elseif (!empty($post[$key . '_clear'])) $out[$key] = '';
+            continue;
+        }
         $out[$key] = match ($type) {
             'checkbox', 'bool' => $raw ? 1 : 0,
             'number' => max((int)($def['min'] ?? PHP_INT_MIN), min((int)($def['max'] ?? PHP_INT_MAX), (int)$raw)),
@@ -153,8 +158,24 @@ function plugin_settings_from_post(string $id, array $post): array
     return $out;
 }
 
-/** Render admin form fields from the manifest schema. */
-function plugin_settings_form(string $id): string
+/**
+ * Remove and Undo of a saved 'secret' setting, at once (secret_field() posts field and do). The settings page of plugins and of the
+ * active theme call it before their own actions.
+ */
+function plugin_secret_action(string $id): never
+{
+    $key = preg_replace('/^plugin_/', '', post_str('field', 80)) ?? '';
+    $def = plugin_settings_schema($id)[$key] ?? null;
+    if (!is_array($def) || ($def['type'] ?? '') !== 'secret' || post_str('do', 10) === 'upload') json_error(t('Request failed.'));
+    field_action('plugin:' . $id . ':' . $key, (string)plugin_setting($id, $key, ''), static function (string $v) use ($id, $key): void {
+        plugin_save_settings($id, [$key => $v] + plugin_settings($id));
+        fire('plugin.settings_saved', ['id' => $id]);
+        admin_log('plugin.settings', $id, $key);
+    }, null, t((string)($def['label'] ?? $key)));
+}
+
+/** Render admin form fields from the manifest schema. $action: the settings page, where a saved 'secret' is removed at once. */
+function plugin_settings_form(string $id, string $action = ''): string
 {
     $values = plugin_settings($id);
     $html = '';
@@ -171,6 +192,7 @@ function plugin_settings_form(string $id): string
             'select' => '<select name="' . $name . '">' . implode('', array_map(static fn($k, $l): string => '<option value="' . h((string)$k) . '"' . ((string)$k === (string)$v ? ' selected' : '') . '>' . h(t((string)$l)) . '</option>', array_keys((array)($def['options'] ?? [])), (array)($def['options'] ?? []))) . '</select>',
             'number' => '<input type="number" name="' . $name . '" value="' . h((string)$v) . '"' . (isset($def['min']) ? ' min="' . (int)$def['min'] . '"' : '') . (isset($def['max']) ? ' max="' . (int)$def['max'] . '"' : '') . '>',
             'color' => '<input type="color" name="' . $name . '" value="' . h((string)$v ?: '#000000') . '">',
+            'secret' => secret_field('plugin_' . $key, (string)$v, $action !== '' ? ['action' => $action] : []),
             'icon' => icon_picker('plugin_' . $key, (string)$v, ['upload' => false]), // built-in, emoji or one of Your icons (uploads go through Menus or Categories)
             default => '<input type="text" name="' . $name . '" value="' . h((string)$v) . '">',
         };

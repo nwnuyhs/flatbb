@@ -143,7 +143,6 @@ function plugin_publish(string $id, string $token, string $changelog = '', strin
     $body = http_exec_prefer_local($ch, $endpoint);
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);
-    curl_close($ch);
     if ($body === false) return ['ok' => false, 'message' => 'Upload failed: ' . $err . (str_contains($err, 'certificate') ? ' (no CA bundle for PHP curl? set curl.cainfo in php.ini or pass --insecure)' : '')];
     $json = json_decode((string)$body, true);
     if (!is_array($json)) return ['ok' => false, 'message' => 'Unexpected response (' . $status . '): ' . cut((string)$body, 300)];
@@ -332,11 +331,16 @@ function lang_sync(string $code): array
         if ($new[$k] === '') $empty++;
     }
     foreach ($old as $k => $v) if ($k !== '__name' && $k !== '__dir' && !in_array($k, $keys, true)) $removed++;
-    $php = "<?php\n/** " . $new['__name'] . " translation of flatbb. Keys are the English source strings; empty = not translated yet. Regenerate with: php flatbb lang:sync " . $code . " */\nreturn [\n";
-    foreach ($new as $k => $v) $php .= '    ' . var_export($k, true) . ' => ' . var_export($v, true) . ",\n";
-    $php .= "];\n";
-    file_put_contents($file, $php);
+    file_put_contents($file, lang_pack_php($code, $new));
     return [$added, $removed, $empty];
+}
+
+/** The source of a language pack file. $strings carries __name (and __dir) next to the translations. */
+function lang_pack_php(string $code, array $strings): string
+{
+    $php = "<?php\n/** " . str_replace('*/', '', (string)($strings['__name'] ?? $code)) . " translation of flatbb. Keys are the English source strings; empty = not translated yet. Regenerate with: php flatbb lang:sync " . $code . " */\nreturn [\n";
+    foreach ($strings as $k => $v) $php .= '    ' . var_export((string)$k, true) . ' => ' . var_export((string)$v, true) . ",\n";
+    return $php . "];\n";
 }
 
 /* ---------------------------------------------------------------- static security check */
@@ -365,7 +369,7 @@ function security_scan(array $files): array
     $root = str_replace('\\', '/', ROOT) . '/';
     $allow_globals = ['core/helpers.php', 'core/auth.php', 'core/security.php', 'core/router.php', 'core/upload.php'];
     $allow_exec = ['core/devtools.php'];
-    $safe = ['h', 't', 'raw', 'icon', 'icon_any', 'icon_picker', 'region', 'slot', 'csrf_field', 'form_row', 'input', 'select', 'textarea', 'checkbox', 'avatar', 'user_link', 'human_time', 'time_tag', 'human_number', 'human_size', 'action_form', 'editor', 'category_badge', 'tag_badge', 'tabs', 'view', 'plugin_assets_tag', 'logo_mark', 'pagination', 'md', 'date', 'json_encode_value', 'uid', 'is_array', 'isset', 'extension_loaded', 'count', 'number_format', 'layout_blocks_html'];
+    $safe = ['h', 't', 'raw', 'icon', 'icon_any', 'icon_picker', 'region', 'slot', 'csrf_field', 'form_row', 'input', 'select', 'textarea', 'checkbox', 'avatar', 'user_link', 'human_time', 'time_tag', 'human_number', 'human_size', 'action_form', 'editor', 'category_badge', 'tag_badge', 'tabs', 'view', 'plugin_assets_tag', 'logo_mark', 'pagination', 'md', 'md_line', 'date', 'json_encode_value', 'uid', 'is_array', 'isset', 'extension_loaded', 'count', 'number_format', 'layout_blocks_html'];
     foreach ($files as $file) {
         $rel = str_starts_with($file, $root) ? substr($file, strlen($root)) : $file;
         $src = (string)file_get_contents($file);

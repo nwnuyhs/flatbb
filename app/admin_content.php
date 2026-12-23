@@ -55,7 +55,7 @@ function admin_page_categories(): never
         $access = ((int)$c['is_hidden'] ? '<span class="flag flag-danger">' . t('hidden') . '</span> ' : '') . ($c['view_groups'] !== '' ? '<span class="flag">' . t('restricted view') . '</span> ' : '') . ($c['post_groups'] !== '' ? '<span class="flag">' . t('restricted posting') . '</span>' : '');
         $rows[] = [
             '<span class="mono small muted">' . (int)$c['id'] . '</span>', // the number settings ask for (a plugin's "category id")
-            ((int)$c['parent_id'] ? '<span class="muted">— </span>' : '') . '<b>' . h($c['name']) . '</b><br><small class="muted">' . h($c['description']) . '</small>',
+            ((int)$c['parent_id'] ? '<span class="muted">— </span>' : '') . '<b>' . h($c['name']) . '</b><br><small class="muted">' . h(md_excerpt((string)$c['description'], 200)) . '</small>',
             h($c['slug']), (int)$c['topic_count'], (int)$c['sort'], $access ?: '<span class="muted small">' . t('everyone') . '</span>',
             '<div class="row-actions">' . admin_drawer_link(admin_url('categories', ['edit' => $c['id']]), t('Edit')) . admin_row_menu([
                 '<a href="' . h(category_url($c)) . '">' . icon('external') . t('View') . '</a>',
@@ -77,7 +77,7 @@ function admin_page_categories(): never
         }
         $body = '<form method="post" action="' . h($list_url) . '" enctype="multipart/form-data">' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$edit['id'] . '">'
             . form_row(t('Name'), input('name', (string)$edit['name'], ['required' => true]))
-            . form_row(t('Description'), textarea('description', (string)$edit['description'], ['rows' => 2]))
+            . form_row(t('Description'), textarea('description', (string)$edit['description'], ['rows' => 2]), h(t('**bold**, *italic*, `code` and [links](https://…) work here.')))
             . '<div class="form-grid">' . form_row(t('Slug'), input('slug', (string)$edit['slug']), t('URL: /c/slug')) . form_row(t('Parent'), select('parent_id', $parents, (string)$edit['parent_id'])) . '</div>' . form_row(t('Icon'), icon_picker('icon', (string)($edit['icon'] ?? '')), t('Shown before the name in menus and the category bar. Pick a built-in icon, or upload a small image (png / svg / webp / gif / jpg, up to 512 KB): it is shown 14 px tall, so a simple mark works best.')) . '<div class="form-grid">' . form_row(t('Sort'), input('sort', (string)$edit['sort'], ['type' => 'number'])) . '</div>'
             . '<div class="form-row"><label>' . t('Who can view') . '</label>' . $vc . '<div class="form-help">' . t('Nothing checked = everyone including guests.') . '</div></div>'
             . '<div class="form-row"><label>' . t('Who can create topics') . '</label>' . $pc . '<div class="form-help">' . t('Nothing checked = any member with the "post" permission.') . '</div></div>'

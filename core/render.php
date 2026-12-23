@@ -259,6 +259,39 @@ function avatar_field(array $user, string $action, int $size = 96): string
     return image_field('avatar', (string)$user['avatar'], ['action' => $action, 'label' => t('Avatar'), 'accept' => ['jpg', 'jpeg', 'png', 'webp', 'gif'], 'round' => true, 'empty' => avatar(['avatar' => ''] + $user, $size, false, false)]);
 }
 
+/**
+ * The editor's own toolbar buttons (id => icon, title, cmd), with sep1 / sep2 between the groups. $upload: the picture button
+ * uploads. Admin → Widgets → Editor lists the same ids, together with what plugins add to region.composer.toolbar.
+ */
+function editor_buttons(bool $upload = true): array
+{
+    $groups = [
+        ['bold' => ['icon' => 'bold', 'title' => t('Bold'), 'cmd' => 'bold'], 'italic' => ['icon' => 'italic', 'title' => t('Italic'), 'cmd' => 'italic'], 'strike' => ['icon' => 'strike', 'title' => t('Strikethrough'), 'cmd' => 'strike'], 'heading' => ['icon' => 'heading', 'title' => t('Heading'), 'cmd' => 'heading'], 'quote' => ['icon' => 'quote', 'title' => t('Quote'), 'cmd' => 'quote']],
+        ['code' => ['icon' => 'code', 'title' => t('Inline code'), 'cmd' => 'code'], 'code_block' => ['icon' => 'terminal', 'title' => t('Code block'), 'cmd' => 'code_block'], 'ul' => ['icon' => 'list', 'title' => t('Bullet list'), 'cmd' => 'ul'], 'ol' => ['icon' => 'list-ol', 'title' => t('Numbered list'), 'cmd' => 'ol']],
+        ['link' => ['icon' => 'link', 'title' => t('Link'), 'cmd' => 'link'], 'image' => ['icon' => 'image', 'title' => $upload ? t('Upload image or file') : t('Image'), 'cmd' => $upload ? 'upload' : 'image'], 'table' => ['icon' => 'table', 'title' => t('Table'), 'cmd' => 'table'], 'hr' => ['icon' => 'minus', 'title' => t('Horizontal rule'), 'cmd' => 'hr']],
+    ];
+    $buttons = [];
+    foreach ($groups as $i => $g) {
+        if ($i > 0) $buttons['sep' . $i] = ['label' => t('Separator'), 'html' => '<span class="tb-sep"></span>'];
+        $buttons += $g;
+    }
+    return $buttons;
+}
+
+/** A separator with nothing before or after it, or next to another one, is dropped (buttons may be switched off or reordered). */
+function editor_trim_separators(array $buttons): array
+{
+    $out = [];
+    $sep = null;
+    foreach ($buttons as $id => $b) {
+        if (preg_match('/^sep\d+$/', (string)$id)) { if ($out !== []) $sep = [$id, $b]; continue; }
+        if ($sep !== null) $out[$sep[0]] = $sep[1];
+        $sep = null;
+        $out[$id] = $b;
+    }
+    return $out;
+}
+
 /** Inline SVG icon (24x24, currentColor). Plugins can add icons via hook icon.paths. */
 /**
  * Address of a core asset (app.css, app.js) with a version that changes whenever the file's content changes, so browsers

@@ -84,7 +84,6 @@ function setup_rewrite_works(): bool
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'flatbb-installer']);
         $r = curl_exec($ch);
-        curl_close($ch);
     }
     if ($r === false && ini_get('allow_url_fopen')) {
         $ctx = stream_context_create(['http' => ['timeout' => 3, 'ignore_errors' => true, 'user_agent' => 'flatbb-installer']]);

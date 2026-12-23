@@ -17,14 +17,8 @@ $cfg = hook('editor.options', [
     'accept' => '',
     'scope' => $scope ?? '',
 ], ['name' => $name, 'ctx' => $ctx ?? []]);
-$groups = [
-    ['bold' => ['icon' => 'bold', 'title' => t('Bold'), 'cmd' => 'bold'], 'italic' => ['icon' => 'italic', 'title' => t('Italic'), 'cmd' => 'italic'], 'strike' => ['icon' => 'strike', 'title' => t('Strikethrough'), 'cmd' => 'strike'], 'heading' => ['icon' => 'heading', 'title' => t('Heading'), 'cmd' => 'heading'], 'quote' => ['icon' => 'quote', 'title' => t('Quote'), 'cmd' => 'quote']],
-    ['code' => ['icon' => 'code', 'title' => t('Inline code'), 'cmd' => 'code'], 'code_block' => ['icon' => 'terminal', 'title' => t('Code block'), 'cmd' => 'code_block'], 'ul' => ['icon' => 'list', 'title' => t('Bullet list'), 'cmd' => 'ul'], 'ol' => ['icon' => 'list-ol', 'title' => t('Numbered list'), 'cmd' => 'ol']],
-    ['link' => ['icon' => 'link', 'title' => t('Link'), 'cmd' => 'link'], 'image' => ['icon' => 'image', 'title' => $cfg['upload'] ? t('Upload image or file') : t('Image'), 'cmd' => $cfg['upload'] ? 'upload' : 'image'], 'table' => ['icon' => 'table', 'title' => t('Table'), 'cmd' => 'table'], 'hr' => ['icon' => 'minus', 'title' => t('Horizontal rule'), 'cmd' => 'hr']],
-];
-$buttons = [];
-foreach ($groups as $i => $g) { if ($i > 0) $buttons['sep' . $i] = ['html' => '<span class="tb-sep"></span>']; $buttons += $g; }
-$buttons = region_list('composer.toolbar', $buttons, ['config' => $cfg]);
+$buttons = editor_buttons($cfg['upload']);
+$buttons = editor_trim_separators(region_list('composer.toolbar', $buttons, ['config' => $cfg])); // switched off, ordered and limited to groups in Admin → Widgets → Editor
 $right = [];
 if ($cfg['emoji']) $right['emoji'] = ['icon' => 'smile', 'title' => t('Emoji'), 'cmd' => 'emoji'];
 // the ways to look at the text are tabs above the toolbar: Write, Preview, and what plugins add (a visual editor)

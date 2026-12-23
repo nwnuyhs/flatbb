@@ -914,6 +914,7 @@ b.up { color: var(--success); } b.down { color: var(--danger); }
 .admin-page h1 { display: flex; align-items: center; gap: 10px; }
 .admin-dash-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
 .wrap-anywhere { overflow-wrap: anywhere; }
+.region-admin-dashboard-before:not(:empty) { margin-bottom: 16px; }
 .admin-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .admin-cards .card-body b { display: block; font-size: var(--font-size-3xl); }
 .admin-cards .card-body span { color: var(--text-muted); font-size: var(--font-size-sm); }

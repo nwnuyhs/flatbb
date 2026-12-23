@@ -555,6 +555,37 @@ function post_edit(string $id): never
     page(t('Edit Reply'), view('post_form', ['post' => $post, 'topic' => $topic, 'action' => url('/post/' . $post['id'] . '/edit')]), ['class' => 'page-compose', 'right' => false]);
 }
 
+/**
+ * Like a post as a member, or take the like back: the row, the counters of the post, topic and author, the notification, the points
+ * and post.after_like, exactly as the Like button does. For plugins that act for a member (check first that the member may see the
+ * topic). $post is a row of fb_posts. Returns whether something changed: false when it already was that way.
+ */
+function post_like_set(array $post, int $user_id, bool $liked): bool
+{
+    $pid = (int)$post['id'];
+    if ($user_id <= 0 || $pid <= 0 || (int)$post['is_deleted'] !== 0) return false;
+    $changed = tx(static function () use ($post, $pid, $user_id, $liked): bool {
+        if ($liked) {
+            if (!db_insert_ignore('fb_likes', ['user_id' => $user_id, 'post_id' => $pid, 'topic_id' => (int)$post['topic_id'], 'created_at' => now()])) return false;
+            db_increment('fb_posts', 'like_count', 1, 'id=?', [$pid]);
+            db_increment('fb_topics', 'like_count', 1, 'id=?', [(int)$post['topic_id']]);
+            db_increment('fb_users', 'like_count', 1, 'id=?', [(int)$post['user_id']]);
+            notify_like($post, $user_id);
+            return true;
+        }
+        if (db_delete('fb_likes', 'user_id=? AND post_id=?', [$user_id, $pid]) === 0) return false;
+        db_increment('fb_posts', 'like_count', -1, 'id=? AND like_count>0', [$pid]);
+        db_increment('fb_topics', 'like_count', -1, 'id=? AND like_count>0', [(int)$post['topic_id']]);
+        db_increment('fb_users', 'like_count', -1, 'id=? AND like_count>0', [(int)$post['user_id']]);
+        return true;
+    });
+    if (!$changed) return false;
+    fire('post.after_like', ['post_id' => $pid, 'liked' => $liked, 'user_id' => $user_id]); // A member liked a post or took the like back (ctx: post_id, liked, user_id).
+    if ($liked) { points_award((int)$post['user_id'], 'like', $pid); points_award($user_id, 'liked', $pid); }
+    else points_revoke((int)$post['user_id'], 'like', $pid, 'unlike');
+    return true;
+}
+
 /** POST /post/{id}/like — toggle */
 function post_like(string $id): never
 {
@@ -563,24 +594,8 @@ function post_like(string $id): never
     $post = post_by_id((int)$id);
     if ($post === null || (int)$post['is_deleted'] !== 0 || post_topic_visible($post) === null) not_found();
     $liked = (bool)val('SELECT 1 FROM fb_likes WHERE user_id=? AND post_id=?', [(int)$me['id'], (int)$post['id']]);
-    tx(static function () use ($liked, $me, $post): void {
-        if ($liked) {
-            db_delete('fb_likes', 'user_id=? AND post_id=?', [(int)$me['id'], (int)$post['id']]);
-            db_increment('fb_posts', 'like_count', -1, 'id=? AND like_count>0', [(int)$post['id']]);
-            db_increment('fb_topics', 'like_count', -1, 'id=? AND like_count>0', [(int)$post['topic_id']]);
-            db_increment('fb_users', 'like_count', -1, 'id=? AND like_count>0', [(int)$post['user_id']]);
-        } else {
-            if (!db_insert_ignore('fb_likes', ['user_id' => (int)$me['id'], 'post_id' => (int)$post['id'], 'topic_id' => (int)$post['topic_id'], 'created_at' => now()])) return;
-            db_increment('fb_posts', 'like_count', 1, 'id=?', [(int)$post['id']]);
-            db_increment('fb_topics', 'like_count', 1, 'id=?', [(int)$post['topic_id']]);
-            db_increment('fb_users', 'like_count', 1, 'id=?', [(int)$post['user_id']]);
-            notify_like($post, (int)$me['id']);
-        }
-    });
+    post_like_set($post, (int)$me['id'], !$liked);
     $count = (int)val('SELECT like_count FROM fb_posts WHERE id=?', [(int)$post['id']]);
-    fire('post.after_like', ['post_id' => (int)$post['id'], 'liked' => !$liked]);
-    if (!$liked) { points_award((int)$post['user_id'], 'like', (int)$post['id']); points_award((int)$me['id'], 'liked', (int)$post['id']); }
-    else points_revoke((int)$post['user_id'], 'like', (int)$post['id'], 'unlike');
     if (is_ajax()) json_ok(['liked' => !$liked, 'count' => $count]);
     redirect(url('/post/' . $post['id']));
 }

@@ -48,7 +48,6 @@ function upgrade_http_get(string $url, int $max_bytes, ?string &$error = null): 
     $body = http_exec_prefer_local($ch, $url);
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);
-    curl_close($ch);
     if ($body === false || $status >= 400) { $error = $err !== '' ? $err : 'HTTP ' . $status; return null; }
     return (string)$body;
 }
@@ -146,6 +145,7 @@ function upgrade_apply(?string $zip_file = null, ?callable $log = null): string
     }
     upgrade_rmdir($tmp);
     foreach (upgrade_keep_language_packs($backup . '/lang', ROOT . '/lang') as $file) $log('Kept the language pack lang/' . $file);
+    foreach (upgrade_keep_language_edits($backup . '/lang', ROOT . '/lang', $backup . '/core/lang_sums.json') as $file => $n) $log('Kept your ' . $n . ' changed texts in lang/' . $file);
     foreach (upgrade_keep_own_files($backup . '/assets', ROOT . '/assets') as $file) $log('Kept your file assets/' . $file);
     $log('Backup of the previous files: ' . $backup);
     // finish: caches. This process still runs the old code, so the schema is brought up to date by app_boot() on the first request
@@ -185,6 +185,43 @@ function upgrade_keep_language_packs(string $old_dir, string $new_dir): array
         $name = basename($file);
         if (!preg_match('/^[a-z]{2}(-[a-z]{2})?\.php$/', $name) || file_exists($new_dir . '/' . $name)) continue;
         if (@copy($file, $new_dir . '/' . $name)) $kept[] = $name;
+    }
+    return $kept;
+}
+
+/** Checksum of a language pack, the same whatever line endings an FTP program left in it. */
+function upgrade_pack_sum(string $file): string
+{
+    return sha1(str_replace("\r\n", "\n", (string)@file_get_contents($file)));
+}
+
+/**
+ * A pack the release ships, edited on this site (by hand, by a translation plugin): the site's texts go into the new pack, which
+ * brings the new strings. Whether a pack was edited is read from core/lang_sums.json, the checksums of the packs as the previous
+ * release shipped them; without that file nothing is known and the release's packs stay. Returns file name => texts kept.
+ */
+function upgrade_keep_language_edits(string $old_dir, string $new_dir, string $sums_file): array
+{
+    $kept = [];
+    foreach (is_file($sums_file) ? json_decode_array((string)file_get_contents($sums_file)) : [] as $name => $sum) {
+        $name = (string)$name;
+        $old = $old_dir . '/' . $name;
+        $new = $new_dir . '/' . $name;
+        if (!preg_match('/^[a-z]{2}(-[a-z]{2})?\.php$/', $name) || !is_file($old) || !is_file($new) || upgrade_pack_sum($old) === (string)$sum) continue;
+        if (function_exists('opcache_invalidate')) @opcache_invalidate($new, true); // the file was replaced a moment ago
+        try {
+            $mine = (static fn(string $f): array => (array)(include $f))($old);
+            $next = (static fn(string $f): array => (array)(include $f))($new);
+        } catch (Throwable) {
+            continue; // a pack that does not parse was not in use either
+        }
+        $n = 0;
+        foreach ($mine as $k => $v) {
+            if (!is_string($v) || $v === '' || ($next[$k] ?? null) === $v) continue;
+            $next[$k] = $v;
+            $n++;
+        }
+        if ($n > 0 && @file_put_contents($new, lang_pack_php(substr($name, 0, -4), $next), LOCK_EX) !== false) $kept[$name] = $n;
     }
     return $kept;
 }
@@ -284,6 +321,9 @@ function upgrade_build_release(): array
             $zip->addFile($f->getPathname(), $top . $r);
         }
     }
+    $sums = []; // the packs as shipped: the next upgrade sees which ones a site edited (upgrade_keep_language_edits())
+    foreach (glob(ROOT . '/lang/*.php') ?: [] as $f) if (basename($f) !== 'en.php') $sums[basename($f)] = upgrade_pack_sum($f);
+    $zip->addFromString($top . 'core/lang_sums.json', json_encode($sums, JSON_PRETTY_PRINT) . "\n");
     $zip->addEmptyDir($top . 'data');
     $zip->addEmptyDir($top . 'uploads');
     $zip->close();

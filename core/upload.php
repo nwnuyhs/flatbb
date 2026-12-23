@@ -126,7 +126,6 @@ function upload_shrink_image(string $file, string $ext, int $max_side): void
         'webp' => imagewebp($dst, $file, 85),
         default => imagejpeg($dst, $file, 85),
     };
-    imagedestroy($src); imagedestroy($dst);
 }
 
 /** Square avatar: uploads/avatars/<uid>.jpg. Returns the relative path stored on the user. */
@@ -147,7 +146,6 @@ function avatar_store(int $uid, string $tmp): string
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $rel = 'avatars/' . $uid . '.jpg';
     imagejpeg($dst, UPLOAD_DIR . '/' . $rel, 88);
-    imagedestroy($src); imagedestroy($dst);
     fire('upload.after_save', ['kind' => 'avatar', 'id' => 0, 'path' => $rel, 'file' => UPLOAD_DIR . '/' . $rel, 'name' => basename($rel), 'mime' => 'image/jpeg', 'size' => (int)filesize(UPLOAD_DIR . '/' . $rel), 'is_image' => true, 'user_id' => $uid]);
     return $rel . '?v=' . now();
 }

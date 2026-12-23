@@ -116,6 +116,7 @@ function regions_known(): array
         'footer.right' => 'Footer, right',
         'body.end' => 'Before </body> (scripts)',
         'admin.menu' => 'Admin menu items (list)',
+        'admin.dashboard.before' => 'Admin dashboard, above the cards: a wide block such as a chart',
         'admin.dashboard.cards' => 'Admin dashboard cards (list)',
         'points.actions' => 'Ways to earn on the /points page, as tiles (list: label, title, sub, url, icon, primary, done; ctx: user)',
         'points.summary' => 'Short facts next to the balance on the /points page, such as the level (list: label, sub, progress 0..1, url; ctx: user)',
@@ -160,9 +161,12 @@ function region_list(string $name, array $items, array $ctx = []): array
     if (!is_array($items)) return [];
     if (isset(menus_known()[$name])) $items = menu_apply($name, $items); // Admin → Appearance → Menus: new text, links, icons, links of the admin's own
     $hidden = layout_hidden_items($name);
+    $not_for = layout_group_items($name);
+    $gid = $not_for !== [] ? (int)(my_group()['id'] ?? 0) : 0;
     $shown = [];
     foreach ($items as $id => $item) {
         if (isset($hidden[(string)$id])) continue;
+        if (isset($not_for[(string)$id]) && in_array($gid, array_map('intval', (array)$not_for[(string)$id]), true)) continue;
         if (is_array($item)) {
             $vis = (string)($item['visible'] ?? 'everyone');
             if (($vis === 'members' && uid() <= 0) || ($vis === 'admins' && !is_admin())) continue;
@@ -215,6 +219,7 @@ function layout_core_items(string $region): array
             return $items;
         })(),
         'footer.links' => ['categories' => ['label' => t('Categories')], 'tags' => ['label' => t('Tags')], 'rss' => ['label' => 'RSS']],
+        'composer.toolbar' => array_map(static fn(array $b): array => ['label' => (string)($b['label'] ?? $b['title'])] + $b, editor_buttons()),
         default => [],
     };
 }
@@ -223,6 +228,13 @@ function layout_core_items(string $region): array
 function layout_hidden_items(string $region): array
 {
     $map = request_cache('layout_hidden_items', static fn(): array => json_decode_array(setting('layout_hidden_items', '{}'))) ?? [];
+    return (array)($map[$region] ?? []);
+}
+
+/** Items hidden from some groups in one list region: id => [group ids that do not see it] (setting layout_item_groups). */
+function layout_group_items(string $region): array
+{
+    $map = request_cache('layout_item_groups', static fn(): array => json_decode_array(setting('layout_item_groups', '{}'))) ?? [];
     return (array)($map[$region] ?? []);
 }
 

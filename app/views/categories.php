@@ -8,7 +8,7 @@
       <?php $ic = category_icon($c); ?><a class="cat-icon" href="<?= h(category_url($c)) ?>" aria-hidden="true" tabindex="-1"><?= raw($ic !== '' ? $ic : icon('folder')) ?></a>
       <div class="cat-text">
         <h3><a href="<?= h(category_url($c)) ?>"><?= h($c['name']) ?></a></h3>
-        <?php if ($c['description']): ?><p class="muted"><?= h($c['description']) ?></p><?php endif; ?>
+        <?php if ($c['description']): ?><p class="muted"><?= md_line((string)$c['description']) ?></p><?php endif; ?>
         <?php if (!empty($tree[(int)$c['id']])): ?><div class="cat-children"><?php foreach ($tree[(int)$c['id']] as $ch): ?><a class="cat-badge" href="<?= h(category_url($ch)) ?>"><?= raw(category_icon($ch)) ?><?= h($ch['name']) ?></a><?php endforeach; ?></div><?php endif; ?>
       </div>
     </div>

@@ -47,7 +47,6 @@ function admin_security_checks(bool $force = false): array
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 5, CURLOPT_USERAGENT => 'flatbb-selfcheck']);
         $body = $public ? curl_exec($ch) : http_exec_prefer_local($ch, base_url() . $path);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
         if ($code === 0) return 'unknown';
         return (string)$code . (is_string($body) && trim($body) === '' ? ' empty' : '');
     };
@@ -94,6 +93,7 @@ function admin_page_dashboard(): never
     } else {
         $html .= '<p class="muted small">' . icon('check') . ' ' . t('Deployment check passed %s.', human_time((int)($sec['at'] ?? now()))) . ' ' . action_form(admin_url(), '<button class="link">' . t('re-check') . '</button>', ['action' => 'recheck'], 'inline') . '</p>';
     }
+    $html .= region('admin.dashboard.before', ['stats' => $s]);
     $html .= '<div class="admin-cards" data-slot="admin.dashboard.cards">';
     foreach ($cards as $c) $html .= $c['html'] ?? '';
     $html .= '</div>';

@@ -8,6 +8,7 @@ function admin_page_plugins(): never
     $list_url = admin_url('plugins');
     if (is_post()) {
         check_csrf();
+        if (post_str('do', 10) !== '') plugin_secret_action(get_str('settings', 40)); // Remove / Undo on a saved key
         $action = post_str('action', 20);
         $id = post_str('id', 40);
         try {
@@ -80,7 +81,7 @@ function admin_page_plugins(): never
     }
     $sid = get_str('settings', 40);
     if ($sid !== '' && ($m = plugin_manifest($sid)) !== null) {
-        $form = plugin_settings_form($sid);
+        $form = plugin_settings_form($sid, admin_url('plugins', ['settings' => $sid]));
         $links = [];
         foreach ((array)($m['admin_pages'] ?? []) as $key => $def) {
             $label = is_array($def) ? t((string)($def['label'] ?? $key)) : (string)$key;
@@ -189,6 +190,21 @@ function admin_page_widgets(): never
             save_settings(['layout_item_order' => json_encode_value($map)]);
             json_ok();
         }
+        if ($action === 'item_groups') { // which groups see each item of one list (the editor's buttons); only what is hidden is kept
+            $region = post_str('region', 60);
+            if (!isset(regions_known()[$region])) fail(t('Choose a position.'), $list_url);
+            $not_for = [];
+            foreach (groups() as $g) {
+                $see = array_flip(array_map('strval', post_list('see_' . (int)$g['id'])));
+                foreach (array_keys(admin_layout_items($region)) as $iid) if (!isset($see[(string)$iid])) $not_for[(string)$iid][] = (int)$g['id'];
+            }
+            $map = json_decode_array(setting('layout_item_groups', '{}'));
+            $map[$region] = $not_for;
+            save_settings(['layout_item_groups' => json_encode_value(array_filter($map))]);
+            admin_log('layout.item_groups', $region);
+            flash(t('Settings saved.'));
+            redirect($list_url);
+        }
         if ($action === 'plugin_on' || $action === 'plugin_off') {
             $map = json_decode_array(setting('layout_regions', '{}'));
             $hook = 'region.' . post_str('region', 60);
@@ -258,7 +274,9 @@ function admin_page_widgets(): never
             '<b>' . h($title) . '</b><br><code class="small muted">' . h($name) . '</code>',
             $chips !== '' ? '<div class="chips"' . ($list ? ' data-sort-region="' . h($name) . '" data-sort-url="' . h($list_url) . '"' : '') . '>' . $chips . '</div>' : '<span class="muted small">—</span>',
             isset($count[$name]) ? (int)$count[$name] : '<span class="muted small">0</span>',
-            '<div class="row-actions">' . admin_drawer_link(admin_url('widgets', ['block' => 'new', 'region' => $name]), t('Add block'), 'btn btn-sm', 'plus') . '</div>',
+            '<div class="row-actions">' . ($name === 'composer.toolbar'
+                ? admin_drawer_link(admin_url('widgets', ['groups' => $name]), t('Groups'), 'btn btn-sm', 'users') // buttons, not a place for HTML
+                : admin_drawer_link(admin_url('widgets', ['block' => 'new', 'region' => $name]), t('Add block'), 'btn btn-sm', 'plus')) . '</div>',
         ];
     };
     $areas = [
@@ -269,6 +287,7 @@ function admin_page_widgets(): never
         t('Right column') => ['sidebar.right.top' => t('Above the cards'), 'sidebar.right.cards' => t('Cards'), 'sidebar.right.bottom' => t('Below the cards')],
         t('Topic page') => ['topic.header' => t('Under the title'), 'topic.replies_after' => t('Before the reply box'), 'topic.sidebar.top' => t('Sidebar, above the cards'), 'topic.sidebar.cards' => t('Sidebar cards'), 'topic.sidebar.bottom' => t('Sidebar, below the cards')],
         t('Profile') => ['user.profile.after' => t('Inside the profile card'), 'member.sections' => t('Sections beside the lists'), 'user.profile.cards' => t('Cards beside the lists')],
+        t('Editor') => ['composer.toolbar' => t('Toolbar buttons')],
         t('Footer') => ['footer.left' => t('Left'), 'footer.right' => t('Right')],
     ];
     $html = '<p class="muted small">' . t('What shows in each area of the page: the cards of a sidebar in their order, what each plugin puts there (switch one off to hide it in that place only), and HTML blocks of your own.')
@@ -304,7 +323,24 @@ function admin_page_widgets(): never
     $bid = get_str('block', 40);
     $del = get_str('delete', 40);
     $find = static function (string $id) use ($blocks): ?array { foreach ($blocks as $b) if ((string)($b['id'] ?? '') === $id) return $b; return null; };
-    if ($bid !== '') {
+    if (get_str('groups', 60) === 'composer.toolbar') {
+        $gs = groups();
+        $not_for = layout_group_items('composer.toolbar');
+        $rows = [];
+        foreach (admin_layout_items('composer.toolbar') as $iid => $it) {
+            if (preg_match('/^sep\d+$/', (string)$iid)) continue;
+            $r = [h((string)$it['label'])];
+            foreach ($gs as $g) $r[] = '<input type="checkbox" name="see_' . (int)$g['id'] . '[]" value="' . h((string)$iid) . '" aria-label="' . h((string)$g['name'] . ': ' . $it['label']) . '"' . (in_array((int)$g['id'], array_map('intval', (array)($not_for[(string)$iid] ?? [])), true) ? '' : ' checked') . '>';
+            $rows[] = $r;
+        }
+        $seps = '';
+        foreach ($gs as $g) foreach (['sep1', 'sep2'] as $s) $seps .= '<input type="hidden" name="see_' . (int)$g['id'] . '[]" value="' . $s . '">';
+        $body = '<form method="post" action="' . h($list_url) . '">' . csrf_field() . '<input type="hidden" name="action" value="item_groups"><input type="hidden" name="region" value="composer.toolbar">' . $seps
+            . '<p class="muted small">' . t('Untick a button to hide it from a group. This only hides the button: what a group may do, such as uploading files, is set under Groups.') . '</p>'
+            . admin_table(array_merge([t('Button')], array_map(static fn(array $g): string => h((string)$g['name']), array_values($gs))), $rows)
+            . admin_form_actions(t('Save'), $list_url) . '</form>';
+        $drawer = ['title' => t('Toolbar buttons'), 'sub' => t('Who sees each button'), 'body' => $body, 'back' => $list_url];
+    } elseif ($bid !== '') {
         $edit = $find($bid) ?? ['id' => '', 'region' => get_str('region', 60), 'title' => '', 'html' => '', 'enabled' => 1, 'sort' => 0];
         $positions = [];
         foreach (regions_known() as $name => $desc) $positions[$name] = $name;
