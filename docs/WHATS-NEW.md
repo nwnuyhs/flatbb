@@ -2,7 +2,7 @@
 
 The changes that matter when you write a plugin or a theme, newest release first. Everything else a release brings is in the release notes on GitHub: https://github.com/nwnuyhs/flatbb/releases
 
-## 0.2.7 (not released yet)
+## 0.2.7
 
 - **PHP 8.5:** a new installation stopped with "Function curl_close() is deprecated". The core no longer calls the functions PHP 8.5 deprecated, and a deprecation notice from PHP never stops a request any more, in the core or in a plugin; with `debug` on it goes to the error log. Reported by [4ppl3s](https://www.flatbb.com/t/244).
 - **Choose the editor buttons, for everyone or per group:** Admin → Widgets → Editor → Toolbar buttons. The switches hide a button everywhere; "Groups" opens a table of buttons and groups. The buttons have ids now (`bold`, `italic`, `strike`, `heading`, `quote`, `code`, `code_block`, `ul`, `ol`, `link`, `image`, `table`, `hr`; `editor_buttons()`), so a plugin can move or remove them in `composer.toolbar`. Hiding a button does not take a permission away. Requested by [Arruba](https://www.flatbb.com/t/247).
